@@ -81,7 +81,7 @@ Example. "What did we customize?" Report `differs_from_shipped`, then read those
 ```
 gsd-cli plan claude --config --json
 gsd-cli exec codex high --config --json
-gsd-cli ship codex --secure --config --json      # --secure is applied to session.permissions
+gsd-cli exec codex --secure --config --json      # --secure is applied to session.permissions
 ```
 
 `--json` on a workflow requires `--config`; without it the call is a usage error and nothing launches. It is exclusive
