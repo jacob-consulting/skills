@@ -9,6 +9,11 @@ The plugin version is independent of the `gsd-cli` tool it works with.
 
 ## [Unreleased]
 
+### Changed
+- Require gsd-cli 2.1.2 or later, which reports `NaN` and `Infinity` in configuration files as a
+  `config` error instead of crashing. The troubleshooting table covers that error for every
+  configuration file, not only the policy.
+
 ## [0.2.0] — 2026-11-16
 
 ### Changed

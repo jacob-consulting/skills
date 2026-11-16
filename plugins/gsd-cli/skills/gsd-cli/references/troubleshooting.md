@@ -8,9 +8,9 @@ recognise them). None of the fixes below is run by this skill unless it is a rea
 
 | Signal | Cause | Do |
 |---|---|---|
-| `gsd-cli` not found on PATH (the `gsd-cli --version` probe fails because the command is missing) | gsd-cli is not installed | Tell the user to install gsd-cli 2.1.1 or later, then stop |
-| The probe fails with a usage error (`No such option '--version'`) or reports a version below 2.1.1 | Installed gsd-cli is older than the skill requires | Tell the user to upgrade gsd-cli to 2.1.1 or later, then stop. Do not parse text output instead |
-| The probe prints `gsd-cli unknown` | gsd-cli runs from a source tree without an installed package, so its version cannot be checked | Tell the user to install gsd-cli 2.1.1 or later as a package, then stop |
+| `gsd-cli` not found on PATH (the `gsd-cli --version` probe fails because the command is missing) | gsd-cli is not installed | Tell the user to install gsd-cli 2.1.2 or later, then stop |
+| The probe fails with a usage error (`No such option '--version'`) or reports a version below 2.1.2 | Installed gsd-cli is older than the skill requires | Tell the user to upgrade gsd-cli to 2.1.2 or later, then stop. Do not parse text output instead |
+| The probe prints `gsd-cli unknown` | gsd-cli runs from a source tree without an installed package, so its version cannot be checked | Tell the user to install gsd-cli 2.1.2 or later as a package, then stop |
 
 ## By error.kind
 
@@ -19,7 +19,7 @@ recognise them). None of the fixes below is run by this skill unless it is a rea
 | `usage` | Bad arguments. Common: `--json` on a workflow without `--config` (`--json requires --config`); `--json` with `--details`; `--pick N` for a session that does not exist; unknown `schema` name | Fix the invocation and rerun. For `--pick N`, list candidates with `sessions --pick --json` |
 | `config`: outside a project | `No GSD project found`: no `.planning/config.json` or `config.default.json` here | Ask the user for the project directory; do not run `init` to "fix" this |
 | `config`: policy missing | `Missing project policy; run 'gsd-cli init'` | Offer `gsd-cli init`; run it only if the user says yes (it writes files and removes a tracked `.planning/config.json` from the git index; it never commits) |
-| `config`: policy unreadable | `Cannot read ...gsd-cli.config.json`, for example invalid JSON | Show the message, which names the file and position; offer to fix the syntax |
+| `config`: file unreadable | `Cannot read <path>: ...` for `gsd-cli.config.json`, `.planning/config.json` or `.planning/config.default.json`: invalid JSON, including a `NaN`, `Infinity` or `-Infinity` constant (`NaN is not valid JSON`) | Show the message, which names the file (and position for syntax errors); offer to fix it, for example by replacing the constant with a real value. GSD cannot read such a file either |
 | `config`: pending recovery | `Pending configuration recovery`; `status` shows `pending_recovery: true` | See "Other signals" |
 | `config`: held lock or conflict | `Another gsd-cli process is preparing configuration`; or `Configuration conflict at <path>` between `config.json` and `config.default.json` | Lock: retry shortly. Conflict: tell the user to reconcile the named path by hand; do not choose a side |
 | `config`: unsafe path | `Refusing symlink: <path>` for a config file that is a symlink | Tell the user; do not follow or replace it |
