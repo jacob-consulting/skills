@@ -69,7 +69,9 @@ name `model_overrides`. Run the Codex preview too if Codex matters.
 ### Set an agent's effort
 
 Effort is separate from the pin. Add or change an entry in `agent_efforts` (`low`, `medium`, `high`, `xhigh`;
-`xhigh` is only meaningful on Codex):
+the value must be exactly one of these, so ask rather than guess when the user names another). Whether a runtime
+honours `xhigh` is decided by the installed resolver: read the preview's `resolved` effort fields
+(`effort_effective`, `effort_clamped`) to confirm:
 
 ```json
 "agent_efforts": { "gsd-planner": "medium" }
@@ -84,7 +86,7 @@ the user fixes, see troubleshooting.md.
 Two edits: declare the reviewer, then list it in a group.
 
 ```json
-"reviewers": { "qwen-review": { "cli": "opencode", "model": "openrouter/qwen/qwen-4" } },
+"reviewers": { "qwen-review": { "cli": "opencode", "model": "<provider/model the user names>" } },
 "reviewer_groups": { "review-claude-plan": ["astra-review", "grok-review", "gemini-review", "qwen-review"] }
 ```
 
@@ -137,7 +139,7 @@ Session models are full IDs. Change `session_model` under the runtime and level;
 user wants agents moved too (agent model is a separate key, and for Claude it is an alias):
 
 ```json
-"runtimes": { "claude": { "medium": { "session_model": "claude-opus-5-6" } } }
+"runtimes": { "claude": { "medium": { "session_model": "<full model ID the user names>" } } }
 ```
 
 Confirm: `gsd-cli plan claude medium --config --json`; `session.model` is the new ID and `session.argv` carries it.

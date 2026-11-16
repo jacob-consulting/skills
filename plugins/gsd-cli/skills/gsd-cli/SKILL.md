@@ -43,7 +43,9 @@ For older sessions use `sessions --pick --json` to list them, then `--pick N --j
 
 ## Changing policy
 
-1. State the intended change and wait for a yes.
+1. State the exact change (key, old value, new value) and wait for a yes. A yes covers only that change. If a
+   requested value is not allowed (invariants in `references/policy-editing.md`, or `gsd-cli schema policy-file`),
+   say so, list the allowed values and ask which one; do not substitute a value and do not edit.
 2. Edit `gsd-cli.config.json`.
 3. Run `gsd-cli policy --json`.
 4. On failure, show `error.message` (it starts with the offending path) and offer to revert the edit.
