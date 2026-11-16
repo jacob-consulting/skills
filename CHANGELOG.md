@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.0] — 2026-11-16
+
 ### Added
 - The `gsd-cli` plugin: inspect, explain and adjust gsd-cli workflow presets through its JSON output.
 
@@ -64,3 +66,4 @@ First versioned release of the marketplace itself.
 [1.1.0]: https://github.com/jacob-consulting/skills/releases/tag/marketplace--v1.1.0
 [1.2.0]: https://github.com/jacob-consulting/skills/releases/tag/marketplace--v1.2.0
 [1.3.0]: https://github.com/jacob-consulting/skills/releases/tag/marketplace--v1.3.0
+[1.4.0]: https://github.com/jacob-consulting/skills/releases/tag/marketplace--v1.4.0
