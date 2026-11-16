@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.8.0] — 2026-11-16
+
 ### Changed
 - The `gsd-cli` plugin is now at 0.5.0, which requires gsd-cli 2.1.5 or later.
 
@@ -89,3 +91,4 @@ First versioned release of the marketplace itself.
 [1.5.0]: https://github.com/jacob-consulting/skills/releases/tag/marketplace--v1.5.0
 [1.6.0]: https://github.com/jacob-consulting/skills/releases/tag/marketplace--v1.6.0
 [1.7.0]: https://github.com/jacob-consulting/skills/releases/tag/marketplace--v1.7.0
+[1.8.0]: https://github.com/jacob-consulting/skills/releases/tag/marketplace--v1.8.0
