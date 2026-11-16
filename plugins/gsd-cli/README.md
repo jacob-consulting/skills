@@ -1,6 +1,6 @@
 # gsd-cli (Claude Code plugin)
 
-A Claude Code skill for [gsd-cli](https://github.com/jacob-consulting/gsd-cli), the launcher that opens Claude or
+A Claude Code skill for [gsd-cli](https://github.com/alexander-jacob/gsd-cli-repo-bootstrap), the launcher that opens Claude or
 Codex with project-owned GSD workflow presets. The skill works through gsd-cli's `--json` output, so it never
 parses text meant for a terminal. It lets Claude:
 

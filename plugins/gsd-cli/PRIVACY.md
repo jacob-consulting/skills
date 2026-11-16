@@ -15,7 +15,8 @@ This plugin **collects, stores, and transmits no user data.**
 - It does not read, upload, or share your code, files, prompts, or any other information.
 
 The skill instructs Claude Code to run the locally installed `gsd-cli` with read-only JSON commands, and to edit
-`gsd-cli.config.json` in your project at your request. These actions run on your machine under Claude Code's own
+`gsd-cli.config.json` in your project at your request. It also runs `gsd-cli init`, which writes project files, when you
+ask. These actions run on your machine under Claude Code's own
 permission rules; the plugin itself neither runs nor observes them.
 
 The plugin is inert content that Claude Code reads locally. Any processing of your prompts and
