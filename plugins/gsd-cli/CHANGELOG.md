@@ -9,6 +9,10 @@ The plugin version is independent of the `gsd-cli` tool it works with.
 
 ## [Unreleased]
 
+### Changed
+- Require gsd-cli 2.1.5 or later, whose `init` accepts a `.planning/` directory without config, such as one
+  created only by `gsd-map-codebase`. Troubleshooting covers the new `init` error.
+
 ## [0.4.0] — 2026-11-16
 
 ### Changed
