@@ -22,6 +22,14 @@
       "author": { "name": "Alexander Jacob", "email": "alexander.jacob@jacob-consulting.de" },
       "category": "development",
       "homepage": "https://github.com/jacob-consulting/skills"
+    },
+    {
+      "name": "gsd-cli",
+      "source": "./plugins/gsd-cli",
+      "description": "Inspect, explain and adjust gsd-cli workflow presets — model and effort routing, reviewer groups, GSD version checks and session history — through gsd-cli's JSON output.",
+      "author": { "name": "Alexander Jacob", "email": "alexander.jacob@jacob-consulting.de" },
+      "category": "development",
+      "homepage": "https://github.com/jacob-consulting/skills"
     }
   ]
 }
