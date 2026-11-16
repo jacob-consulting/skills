@@ -113,7 +113,7 @@ child CLI's discretion, and the preview says nothing about whether the model is 
 | `agent`, `phase` | Agent name; its phase, or `"unknown"` without catalog metadata |
 | `in_workflow` | `true` for agents in the workflow's task phases (what the compact text report shows); others are registered or configured but not part of this workflow |
 | `expected` | What the policy configures: `model`, `effort`, and where each came from (`model_source`, `effort_source`) |
-| `resolved` | The installed GSD resolver's own row, passed through unchanged, or `null`. It can gain keys with new GSD releases (for example `effort_effective`, `effort_rendered`, `effort_clamped`) |
+| `resolved` | The installed GSD resolver's own row, passed through unchanged, or `null`. Required keys include `effort_effective`, `effort_rendered` and `effort_clamped`; GSD may add others |
 | `check` | `ok`, `mismatch` or `unknown` |
 | `findings[]` | `{code, severity, message}`; the reasons behind `check` |
 
@@ -159,10 +159,14 @@ found: use `session`, `reviewers` and `expected` as usual, but treat every `reso
 for the cause (often Node or the installed resolver). Pending recovery or a held lock is not `incomplete`; those
 produce `error.kind` `config` and no data.
 
-Example. "Why does gsd-planner get opus?" Find the agent with `agent` `gsd-planner`. `expected.model` is `opus` and
-`expected.model_source` names the policy key behind it (a `models.<phase>` entry from `phase_defaults`/`tasks`, or a
-`model_overrides` pin from `agent_levels`). If `resolved.model` differs, a `model_mismatch` finding says so. Then say
-that the session itself is requested as `session.model` and is a separate setting.
+Example. "Why does gsd-planner get fable?" Find the agent with `agent` `gsd-planner`. `expected.model` is `fable` and
+`expected.model_source` names the GSD key behind it, for example `models.planning=opus` (a `models.<phase>` entry from
+`phase_defaults`/`tasks`, or a `model_overrides` pin from `agent_levels`). The value after `=` is GSD's tier label
+(haiku, sonnet, opus stand for low, medium, high), not a model name: map it back to the level, then to
+`runtimes.<rt>.<level>.agent_model`. With `plan claude high`, `expected.model` is `fable` while `model_source` is
+`models.planning=opus`; that is consistent, not a mismatch. If `resolved.model` differs from `expected.model`, a
+`model_mismatch` finding says so. Then say that the session itself is requested as `session.model` and is a separate
+setting.
 
 ## sessions
 
@@ -175,7 +179,7 @@ gsd-cli sessions claude --pick 2 --json  # load one older session (pick numbers 
 
 Answers: what recent sessions, agents and reviewers actually ran, and whether that matches what the installed GSD
 would resolve. It never prompts. A missing session number is `error.kind` `usage`. No sessions is success with empty
-lists.
+lists, so an empty `sessions` after `--pick N` can mean no such session.
 
 | Field | Meaning |
 |---|---|

@@ -45,7 +45,7 @@ From `agents[].findings[]` in a preview. `check` on the agent is the worst sever
 
 | `code` | Severity | Meaning, and what to tell the user |
 |---|---|---|
-| `installed_effort_mismatch` | `mismatch` | Effort drift. Installed Claude agent files hold a different effort than the policy's `agent_efforts`. Report the agents and both values (`expected.effort` against the installed effort in `resolved`, when present). The fix modifies global agent files shared by other projects, so the user runs it, after a dry run (see below). Never run it yourself |
+| `installed_effort_mismatch` | `mismatch` | Effort drift. Installed Claude agent files hold a different effort than the policy's `agent_efforts`. Report the agents and both values (`expected.effort` against `resolved.effort_effective` when `resolved.effort_effective_source` is `frontmatter`). The fix modifies global agent files shared by other projects, so the user runs it, after a dry run (see below). Never run it yourself |
 | `model_mismatch` | `mismatch` | Installed GSD resolves another model than the policy expects. Read `expected.model_source` for the owning policy key; a policy edit may be needed, or the project has a GSD setting overriding it (the user's call) |
 | `effort_mismatch` | `mismatch` | Resolved effort differs from the policy's. Same approach; check `expected.effort_source` |
 | `effort_clamped` | `mismatch` | The runtime reduced the requested effort (the level is not supported there). Suggest a supported effort for that runtime |

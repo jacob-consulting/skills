@@ -2,8 +2,8 @@
 
 Read this before any policy edit. The edit loop (confirm, edit, `gsd-cli policy --json`, diff, preview) is in
 SKILL.md; this file holds the structure, the invariants and the recipes. Edit only `gsd-cli.config.json`: never the
-generated `.planning/config.json`, which the launcher overwrites, and never `.planning/config.default.json` unless
-the user asks for a persistent GSD setting rather than model policy.
+generated `.planning/config.json`, which the launcher overwrites, and never `.planning/config.default.json`. Other GSD
+settings are changed by the user through GSD.
 
 ## Top-level keys
 
@@ -37,7 +37,7 @@ reviewer effort are separate controls; raising one does not raise the others.
 | `agent_levels` values are levels (`low`, `medium`, `high`), not model names | `agent_levels.gsd-planner: expected one of low, medium, high` |
 | Efforts per runtime: Claude session and reviewer effort allow `low`, `medium`, `high`; Codex session effort and opencode/codex reviewer effort also allow `xhigh`; `agent_efforts` allow all four | `runtimes.claude.medium.session_effort: expected one of low, medium, high` |
 | Every workflow names a reviewer group for both `claude` and `codex`, and the group exists in `reviewer_groups` | `workflows.plan.reviewer_groups: missing ['codex'], unknown []`, or `...reviewer_groups.claude: expected one of <declared groups>` |
-| Every reviewer in a group is declared in `reviewers`; no duplicates in a group | `reviewer_groups.review-claude-plan: expected a list of declared reviewer names` |
+| Every reviewer in a group is declared in `reviewers`; no duplicates in a group | `reviewer_groups.review-claude-plan: expected a list of declared reviewer names`; `reviewer_groups.review-codex-plan: duplicate reviewers` |
 | A phase is in a workflow's `tasks` or its `task_levels`, never both | `workflows.plan: overlapping task planning` |
 | `permissions` are explicit for both runtimes: `normal` or `bypass` | `workflows.ship.permissions: missing ['codex'], unknown []` |
 | Claude planning must never get `bypass` | **Not enforced by validation**: the policy passes. It is a project rule (the starter uses `normal`); refuse to set it, and tell the user the CLI would not catch it |
@@ -69,13 +69,14 @@ name `model_overrides`. Run the Codex preview too if Codex matters.
 ### Set an agent's effort
 
 Effort is separate from the pin. Add or change an entry in `agent_efforts` (`low`, `medium`, `high`, `xhigh`;
-the value must be exactly one of these, so ask rather than guess when the user names another). Whether a runtime
-honours `xhigh` is decided by the installed resolver: read the preview's `resolved` effort fields
-(`effort_effective`, `effort_clamped`) to confirm:
+the value must be exactly one of these, so ask rather than guess when the user names another):
 
 ```json
 "agent_efforts": { "gsd-planner": "medium" }
 ```
+
+Whether a runtime honours `xhigh` is decided by the installed resolver: read the preview's `resolved` effort fields
+(`effort_effective`, `effort_clamped`) to confirm.
 
 Confirm: the same preview; `expected.effort` is `medium` with `effort_source` ending in `gsd-planner`. On Claude,
 `installed_effort_mismatch` may appear because installed agent frontmatter still holds the old effort; that is drift
