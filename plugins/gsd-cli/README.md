@@ -13,8 +13,9 @@ parses text meant for a terminal. It lets Claude:
 
 ## Requirement
 
-gsd-cli 2.1.0 or later (the first release whose `gsd-cli schema` command exists). The skill probes with
-`gsd-cli schema` and stops if it fails, rather than parsing text from an older release.
+gsd-cli 2.1.1 or later (the first release with `gsd-cli --version`). The skill probes with
+`gsd-cli --version` and stops if the command fails or reports an older version, rather than parsing text from an
+older release.
 
 ## Install
 

@@ -8,8 +8,9 @@ recognise them). None of the fixes below is run by this skill unless it is a rea
 
 | Signal | Cause | Do |
 |---|---|---|
-| `gsd-cli` not found on PATH (the `gsd-cli schema` probe fails because the command is missing) | gsd-cli is not installed | Tell the user to install gsd-cli 2.1.0 or later, then stop |
-| The probe runs but fails or prints no schema names | Installed gsd-cli predates JSON output | Tell the user to upgrade gsd-cli to 2.1.0 or later, then stop. Do not parse text output instead |
+| `gsd-cli` not found on PATH (the `gsd-cli --version` probe fails because the command is missing) | gsd-cli is not installed | Tell the user to install gsd-cli 2.1.1 or later, then stop |
+| The probe fails with a usage error (`No such option '--version'`) or reports a version below 2.1.1 | Installed gsd-cli is older than the skill requires | Tell the user to upgrade gsd-cli to 2.1.1 or later, then stop. Do not parse text output instead |
+| The probe prints `gsd-cli unknown` | gsd-cli runs from a source tree without an installed package, so its version cannot be checked | Tell the user to install gsd-cli 2.1.1 or later as a package, then stop |
 
 ## By error.kind
 

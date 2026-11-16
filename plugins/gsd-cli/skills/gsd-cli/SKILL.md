@@ -11,8 +11,9 @@ questions about that setup and edits the policy, always through gsd-cli's `--jso
 
 ## Rules
 
-1. **Probe first.** Run `gsd-cli schema`. If it fails, the installed gsd-cli predates JSON output: say so and stop.
-   Do not fall back to parsing text.
+1. **Probe first.** Run `gsd-cli --version`. It must print `gsd-cli X.Y.Z` with a version of 2.1.1 or later. If the
+   command fails, prints `unknown` or an older version, say gsd-cli 2.1.1 or later is required and stop. Do not fall
+   back to parsing text.
 2. **Read through JSON.** Use `--json` for every read. Run `gsd-cli schema NAME` only when a field's meaning is unclear.
 3. **Never launch.** Do not run `gsd-cli WORKFLOW RUNTIME` without `--config`.
 4. **Never touch global agents.** Report effort drift and name the fix for the user to run (see Never).
