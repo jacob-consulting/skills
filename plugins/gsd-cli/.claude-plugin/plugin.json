@@ -1,7 +1,7 @@
 {
   "name": "gsd-cli",
   "description": "Inspect, explain and adjust gsd-cli workflow presets — model and effort routing, reviewer groups, GSD version checks and session history — through gsd-cli's JSON output.",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "author": { "name": "Alexander Jacob", "email": "alexander.jacob@jacob-consulting.de" },
   "homepage": "https://github.com/jacob-consulting/skills"
 }
