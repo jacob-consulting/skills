@@ -9,6 +9,10 @@ The plugin version is independent of the `gsd-cli` tool it works with.
 
 ## [Unreleased]
 
+### Changed
+- Require gsd-cli 2.1.1 or later. The skill now probes with `gsd-cli --version` and stops when the
+  installed release is older, instead of probing with `gsd-cli schema`.
+
 ## [0.1.0] — 2026-11-16
 
 ### Added
