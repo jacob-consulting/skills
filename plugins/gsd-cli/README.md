@@ -13,8 +13,8 @@ parses text meant for a terminal. It lets Claude:
 
 ## Requirement
 
-gsd-cli 2.1.2 or later (earlier releases crash on configuration files containing `NaN` or `Infinity` instead
-of reporting them). The skill probes with
+gsd-cli 2.1.4 or later. Each release of this plugin requires the gsd-cli release it was published with, so the
+skill always works against the current gsd-cli. The skill probes with
 `gsd-cli --version` and stops if the command fails or reports an older version, rather than parsing text from an
 older release.
 

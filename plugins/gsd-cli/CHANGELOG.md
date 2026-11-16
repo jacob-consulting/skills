@@ -9,6 +9,10 @@ The plugin version is independent of the `gsd-cli` tool it works with.
 
 ## [Unreleased]
 
+### Changed
+- Require gsd-cli 2.1.4 or later. From now on every gsd-cli release is followed by a plugin release
+  that requires it.
+
 ## [0.3.0] — 2026-11-16
 
 ### Changed
