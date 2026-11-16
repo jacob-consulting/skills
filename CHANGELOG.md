@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- The `gsd-cli` plugin is now at 0.5.0, which requires gsd-cli 2.1.5 or later.
+
 ## [1.7.0] — 2026-11-16
 
 ### Changed
