@@ -10,6 +10,9 @@ The plugin version is independent of the `django-crud-views-extensions` package 
 
 ## [Unreleased]
 
+### Added
+- Package 0.4.0: typeahead skins read `--cv-*` CSS tokens with hard fallbacks; the Skins reference lists them.
+
 ## [0.1.1] — 2026-10-18
 
 ### Added

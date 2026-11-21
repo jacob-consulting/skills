@@ -376,3 +376,16 @@ trigger button (`class` incl. `form-select text-start`, `aria-haspopup="listbox"
 `aria-controls`, `aria-labelledby="<id> <id>_label"`); `widget.typeahead` adds `popup_id`, `label_id`,
 `search_id`, `page_size`, and `i18n` adds `placeholder`, `search`, `loading`, `type_more`. Keep scroll paging,
 Enter-never-submits-while-open, and Escape-closes-only-the-popup.
+
+**CSS tokens** — *Available since 0.4.0*. The stock skins read crud_views-owned tokens, each as
+`var(--cv-x, var(--bs-x, <fallback>))`:
+
+- `--cv-secondary-color` → `--bs-secondary-color` → `#6c757d` (shared with crud_views)
+- `--cv-body-bg` → `--bs-body-bg` → `#fff` (shared with crud_views)
+- `--cv-border-radius` → `--bs-border-radius` → `.375rem` (shared with crud_views)
+- `--cv-border-color-translucent` → `--bs-border-color-translucent` → `rgba(0, 0, 0, .175)`
+- `--cv-highlight-bg` → `--bs-highlight-bg` → `#fff3cd`
+
+For a Bootstrap fork (CoreUI `--cui-*`), map the tokens on the theme roots alongside crud_views' own; never declare
+them inside a skin (a `:root` declaration freezes the value and breaks nested colour modes). Older themes that
+re-define `--bs-*` on `.cv-typeahead, .cv-typeahead-select` still work. A custom skin may read the same tokens.
