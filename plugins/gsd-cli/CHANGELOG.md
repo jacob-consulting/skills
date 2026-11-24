@@ -9,6 +9,11 @@ The plugin version is independent of the `gsd-cli` tool it works with.
 
 ## [Unreleased]
 
+### Changed
+- Require gsd-cli 3.0.0 or later. Preview named runtime blueprints, explain model and effort sources,
+  edit individual roles within a blueprint, and inspect project-local Claude agent definitions.
+- Read version-two JSON and retain the original workflow and level details when explaining historical sessions.
+
 ## [0.5.0] — 2026-11-16
 
 ### Changed

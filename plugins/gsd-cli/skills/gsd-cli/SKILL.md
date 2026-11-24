@@ -1,28 +1,27 @@
 ---
 name: gsd-cli
-description: "Inspect, explain and adjust a project's gsd-cli setup: the launcher that opens Claude or Codex with project-owned GSD workflow presets. Use when the user asks about gsd-cli or gsd-cli.config.json; which model or effort a GSD agent, session or reviewer gets and why; workflow presets (plan, exec, custom), levels (low, medium, high), reviewer groups, agent_levels or agent_efforts; whether the installed GSD meets gsd.min_version; why a launch was blocked; what model a recent session or subagent actually ran and whether it matched the preset; effort drift between policy and installed agent files; or wants to change any of these. Reads through gsd-cli --json output; edits policy only with confirmation; never launches a session."
+description: "Use when inspecting or changing a project's gsd-cli setup, runtime blueprints, session or per-agent models and efforts, shared reviewers, project-local Claude agent definitions, GSD installation checks, or model and effort evidence in session history."
 ---
 
 # gsd-cli
 
-gsd-cli is a launcher that opens Claude or Codex with workflow presets owned by the project in
-`gsd-cli.config.json` (model, effort, permissions and reviewer groups per workflow and level). This skill answers
-questions about that setup and edits the policy, always through gsd-cli's `--json` output rather than by parsing text.
+gsd-cli opens Claude Code or Codex with a named blueprint from the project's `gsd-cli.config.json`.
+Use the selected runtime and blueprint for every routing question. Each runtime has its own names and shared reviewers.
 
 ## Rules
 
-1. **Probe first.** Run `gsd-cli --version`. It must print `gsd-cli X.Y.Z` with a version of 2.1.5 or later. If the
-   command fails, prints `unknown` or an older version, say gsd-cli 2.1.5 or later is required and stop. Do not fall
+1. **Probe first.** Run `gsd-cli --version`. It must print `gsd-cli X.Y.Z` with a version of 3.0.0 or later. If the
+   command fails, prints `unknown` or an older version, say gsd-cli 3.0.0 or later is required and stop. Do not fall
    back to parsing text.
-2. **Read through JSON.** Use `--json` for every read. Run `gsd-cli schema NAME` only when a field's meaning is unclear.
-3. **Never launch.** Do not run `gsd-cli WORKFLOW RUNTIME` without `--config`.
-4. **Never touch global agents.** Report effort drift and name the fix for the user to run (see Never).
+2. **Read through JSON.** Use `--json` for status, policy, check, previews and sessions. The version and schema probes have their own output formats. Run `gsd-cli schema NAME` only when a field's meaning is unclear.
+3. **Never launch.** Do not run `gsd-cli RUNTIME BLUEPRINT` without `--config`.
+4. **Never touch global agents.** Use the preview to explain proposed project-local definitions and the available resolver evidence.
 5. **Edits are confirmed and validated.** Follow "Changing policy" below. Never commit.
 6. **`init` only on request.** It writes files. Run it only when the user asks or after they confirm.
 
 ## Reading a result
 
-Every `--json` call prints one object: `schema_version`, `command`, `ok`, `data`, `error`.
+Check for envelope version 2 before interpreting these fields. Every `--json` call prints one object containing `schema_version`, `command`, `ok`, `data`, `error`.
 
 - The exit code mirrors `ok`. `error` is `null` on success, otherwise `{kind, message}`.
 - Look at `error.kind` first (`usage`, `config`, `policy`, `version`, `os`, `requirements`, `incomplete`).
@@ -36,10 +35,14 @@ Every `--json` call prints one object: `schema_version`, `command`, `ok`, `data`
 | Current settings, pending recovery | `gsd-cli status --json` |
 | Policy, local customizations, drift from the starter | `gsd-cli policy --json` |
 | Is my GSD install good enough | `gsd-cli check [claude\|codex] --json` |
-| What a preset would launch; why an agent gets a model or effort; effort drift | `gsd-cli WORKFLOW RUNTIME [LEVEL] --config --json` |
-| What recent sessions actually ran, mismatches, which preset a session came from | `gsd-cli sessions [claude\|codex] [--pick [N]] --json` |
+| What a blueprint requests and which policy path supplied each field | `gsd-cli RUNTIME BLUEPRINT --config --json` |
+| What recent sessions actually ran, mismatches, which blueprint a session used | `gsd-cli sessions [claude\|codex] [--pick [N]] --json` |
 
-Effort drift is an entry in the preview's `agents` with a finding whose `code` is `installed_effort_mismatch`.
+Discover blueprint names in `data.policy.runtimes.<runtime>.blueprints` from `policy --json`.
+For example, preview `gsd-cli codex high --config --json` if that name exists. For the executor, select the row in
+`data.agents` whose `agent` is `gsd-executor` and read `expected.effort` and `expected.effort_source`.
+For Claude, inspect that row's `project_definition`, `resolved` and `findings`. Installed frontmatter can
+differ from the proposed project file. Report `project_effort_unverified` when actual effort is unobserved.
 For older sessions use `sessions --pick --json` to list them, then `--pick N --json`; it never prompts.
 
 ## Changing policy
@@ -56,10 +59,8 @@ Read `references/policy-editing.md` before editing; it holds the invariants and 
 
 ## Never
 
-- Launch a session. Give the user the command to run: `gsd-cli <workflow> <runtime> [level]`.
-- Run GSD's effort sync, or anything else that modifies global agent files. Report the drift and tell the user to
-  run GSD's effort sync (preview with `--dry-run`, then `--apply`) themselves; the exact command is in
-  `references/troubleshooting.md`.
+- Launch a session. Give the user `gsd-cli <runtime> <blueprint>` to run. Both runtimes bypass permission prompts by default. Append `--secure` when normal permissions are wanted.
+- Edit generated project agent files or synchronize global agents. The launcher manages its owned files on launch.
 - Commit, tag or push.
 - Run `init` unasked, or edit anything other than `gsd-cli.config.json`.
 
