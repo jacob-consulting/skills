@@ -11,7 +11,7 @@ Add this marketplace, then install the plugin:
 /plugin marketplace add jacob-consulting/skills
 /plugin install django-crud-views@jacob-consulting
 /plugin install django-crud-views-extensions@jacob-consulting   # optional: the widget apps
-/plugin install gsd-cli@jacob-consulting                         # optional: inspect and adjust gsd-cli presets
+/plugin install gsd-cli@jacob-consulting                         # optional: inspect and adjust gsd-cli blueprints
 ```
 
 Then start a new Claude Code session. Update later with `/plugin update django-crud-views@jacob-consulting`.
@@ -30,7 +30,7 @@ Then start a new Claude Code session. Update later with `/plugin update django-c
 |---|---|
 | `django-crud-views` | Build Django CRUD interfaces with the django-crud-views package — ViewSets, tables, filters, forms, workflows, per-object permissions, and non-ORM resources. |
 | `django-crud-views-extensions` | Form widgets for django-crud-views — a jQuery date/time picker and a server-backed, permission-aware type-ahead select for large model choice sets. |
-| `gsd-cli` | Inspect, explain and adjust gsd-cli workflow presets — model and effort routing, reviewer groups, GSD version checks and session history — through gsd-cli's JSON output. |
+| `gsd-cli` | Inspect, explain and adjust gsd-cli runtime blueprints — session and agent effort, shared reviewers, GSD version checks and session history — through gsd-cli's JSON output. |
 
 ## Repository structure
 

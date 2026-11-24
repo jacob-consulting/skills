@@ -8,15 +8,15 @@ recognise them). None of the fixes below is run by this skill unless it is a rea
 
 | Signal | Cause | Do |
 |---|---|---|
-| `gsd-cli` not found on PATH (the `gsd-cli --version` probe fails because the command is missing) | gsd-cli is not installed | Tell the user to install gsd-cli 2.1.5 or later, then stop |
-| The probe fails with a usage error (`No such option '--version'`) or reports a version below 2.1.5 | Installed gsd-cli is older than the skill requires | Tell the user to upgrade gsd-cli to 2.1.5 or later, then stop. Do not parse text output instead |
-| The probe prints `gsd-cli unknown` | gsd-cli runs from a source tree without an installed package, so its version cannot be checked | Tell the user to install gsd-cli 2.1.5 or later as a package, then stop |
+| `gsd-cli` not found on PATH (the `gsd-cli --version` probe fails because the command is missing) | gsd-cli is not installed | Tell the user to install gsd-cli 3.0.0 or later, then stop |
+| The probe fails with a usage error (`No such option '--version'`) or reports a version below 3.0.0 | Installed gsd-cli is older than the skill requires | Tell the user to upgrade gsd-cli to 3.0.0 or later, then stop. Do not parse text output instead |
+| The probe prints `gsd-cli unknown` | gsd-cli runs from a source tree without an installed package, so its version cannot be checked | Tell the user to install gsd-cli 3.0.0 or later as a package, then stop |
 
 ## By error.kind
 
 | `error.kind` | Typical cause | Do |
 |---|---|---|
-| `usage` | Bad arguments. Common: `--json` on a workflow without `--config` (`--json requires --config`); `--json` with `--details`; `--pick N` for a session that does not exist; unknown `schema` name | Fix the invocation and rerun. For `--pick N`, list candidates with `sessions --pick --json` |
+| `usage` | Bad arguments. Common: `--json` on a blueprint preview without `--config` (`--json requires --config`); `--json` with `--details`; `--pick N` for a session that does not exist; unknown `schema` name | Fix the invocation and rerun. For `--pick N`, list candidates with `sessions --pick --json` |
 | `config`: outside a project | `No GSD project found`: no `.planning/config.json` or `config.default.json` here | If the project has a `.planning/` directory without config (for example only `.planning/codebase/` from `gsd-map-codebase`), offer `gsd-cli init`, which accepts it, and run it only if the user says yes. Otherwise ask the user for the project directory; do not run `init` to "fix" this |
 | `init` finds no project | `No GSD project found: run a GSD command such as gsd-map-codebase or gsd-new-project first to create .planning/` | There is no `.planning/` in the project (up to the Git root, never the home directory). Tell the user to start GSD there first; do not create `.planning/` |
 | `config`: policy missing | `Missing project policy; run 'gsd-cli init'` | Offer `gsd-cli init`; run it only if the user says yes (it writes files and removes a tracked `.planning/config.json` from the git index; it never commits) |
@@ -29,7 +29,7 @@ recognise them). None of the fixes below is run by this skill unless it is a rea
 | `version` | A GSD version or `gsd.min_version` could not be parsed (partial version, `v` prefix) | Fix `gsd.min_version` to a full SemVer such as `1.21.0`; for an installed version, the GSD installation is malformed: see `unverifiable` |
 | `os` | A file or process error (permissions, unreadable file) | Show the message; the user must fix access |
 | `requirements` | A `check` failed. `data.results` still lists every runtime | Branch on each result's `reason` below |
-| `incomplete` | A preview could not collect all resolver evidence. `data` is still usable except `resolved` | Read `data.diagnostics`; see "Other signals" for Node. A `below_minimum` diagnostic (`required >= X`) means the installation is older than `gsd.min_version` |
+| `incomplete` | A preview could not collect all resolver evidence. `data` can contain partial resolver evidence | Read `data.diagnostics`; see "Other signals" for Node. A `below_minimum` diagnostic (`required >= X`) means the installation is older than `gsd.min_version` |
 
 ## By check reason
 
@@ -41,49 +41,39 @@ recognise them). None of the fixes below is run by this skill unless it is a rea
 
 Each runtime is checked on its own; one runtime failing does not mean the other is unusable.
 
-## By finding code
+## Finding codes
 
-From `agents[].findings[]` in a preview. `check` on the agent is the worst severity among its findings.
-
-| `code` | Severity | Meaning, and what to tell the user |
+| Code | Severity | Raised when |
 |---|---|---|
-| `installed_effort_mismatch` | `mismatch` | Effort drift. Installed Claude agent files hold a different effort than the policy's `agent_efforts`. Report the agents and both values (`expected.effort` against `resolved.effort_effective` when `resolved.effort_effective_source` is `frontmatter`). The fix modifies global agent files shared by other projects, so the user runs it, after a dry run (see below). Never run it yourself |
-| `model_mismatch` | `mismatch` | Installed GSD resolves another model than the policy expects. Read `expected.model_source` for the owning policy key; a policy edit may be needed, or the project has a GSD setting overriding it (the user's call) |
-| `effort_mismatch` | `mismatch` | Resolved effort differs from the policy's. Same approach; check `expected.effort_source` |
-| `effort_clamped` | `mismatch` | The runtime reduced the requested effort (the level is not supported there). Suggest a supported effort for that runtime |
-| `model_unknown` | `unknown` | No model expectation or no resolver row. Usually the agent has no policy entry; informational |
-| `effort_unknown` | `unknown` | No effort expectation or resolution. Agents without an `agent_efforts` entry have none; informational |
-| `forwarded_may_override` | `unknown` | `--` child arguments may override the session effort. Check `session.forwarded` |
-| `installed_effort_unknown` | `unknown` | The resolver gave no file evidence for Claude's installed effort. Drift cannot be ruled out; not a failure |
-| `inherit_depends_on_forwarded` | `unknown` | The agent inherits session effort, which forwarded options may change |
-| `propagation_unknown` | `unknown` | Codex effort propagation is unsupported or unknown for this agent |
-| `unregistered_agent` | `unknown` | The agent is in the policy but not in the installed GSD catalog: a typo, or a GSD version without it. Ask the user which |
-| `alias_equivalent` | `note` | A Claude alias matched the installed model. Informational |
-| `inherits_session_effort` | `note` | The agent inherits the session effort. Informational |
+| `model_mismatch` | `mismatch` | The resolved model differs from the configured one. |
+| `effort_mismatch` | `mismatch` | The resolved effort differs from the configured one. |
+| `effort_clamped` | `mismatch` | The runtime clamped the requested effort. |
+| `installed_effort_mismatch` | `mismatch` | Effort drift: Claude's installed agent frontmatter effort differs from the configured effort. |
+| `installed_effort_differs` | `note` | Installed Claude frontmatter differs from the proposed project definition. |
+| `project_effort_unverified` | `unknown` | Actual Claude effort for the project definition is unobserved. |
+| `model_unknown` | `unknown` | The model expectation or the resolution is missing. |
+| `effort_unknown` | `unknown` | The effort expectation or the resolution is missing. |
+| `forwarded_may_override` | `unknown` | Forwarded child arguments may override inherited session effort. |
+| `installed_effort_unknown` | `unknown` | The resolver supplied no installed-file evidence for Claude effort. |
+| `inherit_depends_on_forwarded` | `unknown` | A requested inherited effort depends on forwarded session options. |
+| `propagation_unknown` | `unknown` | Codex effort propagation is unsupported or unknown. |
+| `unregistered_agent` | `unknown` | The agent is not in the installed GSD catalog. |
+| `alias_equivalent` | `note` | A Claude model alias was confirmed equivalent by the installed catalog. |
+| `inherits_session_effort` | `note` | The installed agent inherits the session effort. |
 
-`unknown` is absence of evidence, not a problem to fix. A completed preview exits 0 even with mismatches.
-
-### GSD's effort sync (for the user to run)
-
-For `installed_effort_mismatch` on Claude. From the project, after the intended policy has been launched once, the user
-previews the change:
-
-```
-GSD_RUNTIME=claude node ~/.claude/gsd-core/bin/gsd-tools.cjs effort sync --dry-run
-```
-
-If the preview looks right, the same command with `--apply` writes the installed agent files. They may be global and
-shared by other projects. Use the installation path that `check` reports if it is not the default `~/.claude`. The
-skill runs neither form. gsd-cli never does it either. Codex agent files carry no static effort pins, so this
-applies to Claude only.
+Read each role's `expected`, `resolved`, `project_definition` and `findings` together.
+For `installed_effort_differs`, explain the installed source and the proposed local effort.
+The next Claude launch refreshes owned definitions from the selected installation. A local ownership
+conflict requires the user to reconcile the named file. Preserve user-authored files and leave global
+agent definitions alone. Treat `project_effort_unverified` as missing evidence of actual execution.
 
 ## Other signals
 
 | Signal | Cause | Do |
 |---|---|---|
-| `resolver_available: false` in `sessions` | No checked runtime had Node plus a usable `bin/lib/commands.cjs` in its installation | Say expectations were not compared and `marks` do not show mismatches. Ask the user to install Node (and repair the GSD installation if Node is present) |
-| `diagnostics` in a preview that mention Node or the resolver, with `complete: false` | Node is missing, or the installed GSD resolver is old or malformed | Tell the user to install Node; if it exists, update or repair GSD. Use the rest of the preview, treating `resolved` as missing |
+| `resolver_available: false` in `sessions` | No checked runtime had Node plus a usable `bin/lib/commands.cjs` in its installation | Explain that installed resolver comparisons were skipped. Report any marks based on launch records, reviewers or parent requests. Ask the user to install Node (and repair the GSD installation if Node is present) |
+| `diagnostics` in a preview that mention Node or the resolver, with `complete: false` | Node is missing, or the installed GSD resolver is old or malformed | Tell the user to install Node; if it exists, update or repair GSD. Use the available rows and report which evidence is missing |
 | `status.pending_recovery: true`, or `Pending configuration recovery` | An earlier write was interrupted; a journal (`.planning/.gsd-cli-journal.json`) records it | The next launch or `init` completes the recovery. Do not delete the journal, and do not edit the files it covers; if an external edit blocks replay, the user preserves copies and reconciles by hand. Previews are refused until then (`status` still works) |
 | A launch is blocked by `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` or `CODEX_API_KEY` | A billing guard: the session or a selected reviewer would use that runtime with an API key set instead of subscription login | Tell the user to unset that variable in their shell for subscription login. Do not unset or read its value yourself. The guard applies to launches, not to read-only commands |
-| `launch` is `null` for a session | No launch record matched (the session was not started by gsd-cli, or the record is missing) | Say the preset cannot be named; do not guess |
-| `differs_from_shipped` lists paths you did not edit | The starter moved on since `init` | Report; do not "sync" the policy to the starter without the user asking |
+| `launch` is `null` for a session | No launch record matched (the session was not started by gsd-cli, or the record is missing) | Say the blueprint cannot be identified; do not guess |
+| `differs_from_shipped` lists paths you did not edit | Local customization or a change in the starter since `init` | Report; do not "sync" the policy to the starter without the user asking |

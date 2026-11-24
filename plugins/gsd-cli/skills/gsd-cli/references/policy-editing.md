@@ -1,156 +1,76 @@
-# Editing gsd-cli.config.json
+# Editing project policy
 
-Read this before any policy edit. The edit loop (confirm, edit, `gsd-cli policy --json`, diff, preview) is in
-SKILL.md; this file holds the structure, the invariants and the recipes. Edit only `gsd-cli.config.json`: never the
-generated `.planning/config.json`, which the launcher overwrites, and never `.planning/config.default.json`. Other GSD
-settings are changed by the user through GSD.
+## Files and ownership
 
-## Top-level keys
+| File | Purpose | Track in Git? |
+|---|---|---|
+| `gsd-cli.config.json` | Complete project policy | Yes |
+| `.planning/config.default.json` | Persistent GSD settings outside launcher ownership | Yes |
+| `.claude/agents/gsd-*.md` generated for covered roles | Project-local Claude model and effort | No, exact owned paths are ignored |
+| `.planning/config.json` | Effective working configuration | No |
+| `.planning/.gsd-cli-sync.json` | Synchronization baseline and ownership | No |
+| `.planning/.gsd-cli.lock` / `.gsd-cli-journal.json` | Lock and interrupted-write recovery | No |
 
-All of these are required. Unknown top-level keys are rejected (so no `$schema`).
+`init` seeds policy and persistent defaults while preserving the working config.
+When migrating a tracked working config, it removes that file from the Git index
+while keeping the local file. Review the staged change before committing.
 
-| Key | Controls |
+The [complete starter policy](https://github.com/alexander-jacob/gsd-cli-repo-bootstrap/blob/v3.0.0/examples/gsd-config-example.json)
+is the reference for all required fields. The snippets below are edits within
+that policy, not complete replacement files.
+
+## Policy fields
+
+The version-two policy contains `schema_version: 2`, a required SemVer `gsd.min_version`, both `runtimes.claude` and `runtimes.codex`, and `gsd_defaults`. The latter seeds missing persistent settings during initialization only. New projects start with `workflow.compact_content` enabled.
+
+Each runtime declares one or more entries in `blueprints` and one shared `review` block. Blueprint names begin with a lowercase letter and may contain lowercase letters, digits and hyphens. To create a name such as `fast-review`, copy a complete blueprint within the chosen runtime and edit its fields. Read existing names from `data.policy.runtimes.<runtime>.blueprints` in `gsd-cli policy --json`.
+
+| Blueprint field | Required settings |
 |---|---|
-| `schema_version` | Must be `1` |
-| `gsd` | `min_version`: the lowest GSD release a launch accepts |
-| `runtimes` | For `claude` and `codex`, each of `low`, `medium`, `high`: `session_model`, `agent_model`, `session_effort` |
-| `phase_defaults` | Level for each phase: `planning`, `discuss`, `research`, `execution`, `verification` |
-| `agent_levels` | Pins an individual agent (`gsd-...`) to a runtime-independent level |
-| `agent_efforts` | Per-agent reasoning effort, independent of its model |
-| `reviewers` | Named reviewer instances, each with `cli` (`claude`, `codex`, `opencode`) and `model` |
-| `reviewer_efforts` | One effort per adapter (`claude`, `codex`, `opencode`), shared by every reviewer using it |
-| `reviewer_groups` | Named lists of declared reviewer names; an empty list is allowed |
-| `workflows` | Presets: `tasks`, `task_levels`, `reviewer_groups` (per runtime), `parallel_reviews`, `permissions` (per runtime), optional `session_efforts` |
-| `gsd_defaults` | Seed for persistent GSD settings at `init` only; changing it later has no effect |
+| `session` | Model ID and effort for the top-level CLI |
+| `phases` | Both model and effort for each of `planning`, `discuss`, `research`, `execution` and `verification` |
+| `agents` (optional) | Installed role names and their model, effort or both |
 
-How a launch resolves models: start from every `phase_defaults` entry, apply the requested level to the workflow's
-`tasks`, apply the workflow's fixed `task_levels`, then apply `agent_levels` pins. Session effort, agent effort and
-reviewer effort are separate controls; raising one does not raise the others.
+Claude phase and agent models use the aliases `fable`, `opus`, `sonnet` and `haiku`. Codex uses full IDs. Both runtimes support `low`, `medium`, `high` and `xhigh` policy efforts for sessions and agents. Claude also accepts `max`. Actual runtime support depends on the installed tools and model.
 
-## Invariants
+## Per-agent overrides
 
-`gsd-cli policy --json` enforces these. Where it does not, the row says so; say the same to the user.
-
-| Invariant | What happens when violated |
-|---|---|
-| Claude `agent_model` is an alias: `fable`, `opus`, `sonnet` or `haiku`. Codex `agent_model` is a full ID. Session models are full IDs on both runtimes | A Claude `agent_model` outside the aliases fails: `runtimes.claude.medium.agent_model: expected one of fable, opus, sonnet, haiku`. Codex agent models and all `session_model` values are only checked to be nonempty strings, so a wrong form there passes validation; follow the convention anyway |
-| `agent_levels` values are levels (`low`, `medium`, `high`), not model names | `agent_levels.gsd-planner: expected one of low, medium, high` |
-| Efforts per runtime: Claude session and reviewer effort allow `low`, `medium`, `high`; Codex session effort and opencode/codex reviewer effort also allow `xhigh`; `agent_efforts` allow all four | `runtimes.claude.medium.session_effort: expected one of low, medium, high` |
-| Every workflow names a reviewer group for both `claude` and `codex`, and the group exists in `reviewer_groups` | `workflows.plan.reviewer_groups: missing ['codex'], unknown []`, or `...reviewer_groups.claude: expected one of <declared groups>` |
-| Every reviewer in a group is declared in `reviewers`; no duplicates in a group | `reviewer_groups.review-claude-plan: expected a list of declared reviewer names`; `reviewer_groups.review-codex-plan: duplicate reviewers` |
-| A phase is in a workflow's `tasks` or its `task_levels`, never both | `workflows.plan: overlapping task planning` |
-| `permissions` are explicit for both runtimes: `normal` or `bypass` | `workflows.ship.permissions: missing ['codex'], unknown []` |
-| Claude planning must never get `bypass` | **Not enforced by validation**: the policy passes. It is a project rule (the starter uses `normal`); refuse to set it, and tell the user the CLI would not catch it |
-| Workflow names match `[a-z][a-z0-9-]*` and are not reserved: `init`, `status`, `sessions`, `check`, `policy`, `schema`, `help`, `claude`, `codex` | `workflows.policy: reserved or invalid workflow name` |
-| No unknown keys; agent names look like `gsd-...` | `policy: missing [], unknown ['$schema']`; `agent_efforts.planner: expected a GSD agent name` |
-| `gsd.min_version` is a complete SemVer with no `v` prefix | `gsd.min_version: expected a complete SemVer such as 1.20.1 (no v prefix)` |
-
-Other policy errors can only be fixed in the file: an unreadable or non-JSON file gives `error.kind` `config`, not
-`policy`, and a missing file gives `config` with a pointer to `init`.
-
-## Recipes
-
-Each recipe shows the change, then the command that confirms it. Run `gsd-cli policy --json` first every time; the
-previews below need Node and a GSD installation that meets `gsd.min_version`. All snippets are edits inside the
-existing policy, not complete files.
-
-### Pin an agent to a level
-
-Run it at that level's agent model on every runtime. Add or change an entry in `agent_levels`:
+For example, insert these entries into the existing `agents` object of your Codex blueprint:
 
 ```json
-"agent_levels": { "gsd-planner": "high" }
-```
-
-Confirm: `gsd-cli plan claude --config --json`, then in `agents` the entry with `agent` `gsd-planner`: `expected.model`
-should be the Claude `agent_model` of the `high` level (`fable` in the starter) and `expected.model_source` should
-name `model_overrides`. Run the Codex preview too if Codex matters.
-
-### Set an agent's effort
-
-Effort is separate from the pin. Add or change an entry in `agent_efforts` (`low`, `medium`, `high`, `xhigh`;
-the value must be exactly one of these, so ask rather than guess when the user names another):
-
-```json
-"agent_efforts": { "gsd-planner": "medium" }
-```
-
-Whether a runtime honours `xhigh` is decided by the installed resolver: read the preview's `resolved` effort fields
-(`effort_effective`, `effort_clamped`) to confirm.
-
-Confirm: the same preview; `expected.effort` is `medium` with `effort_source` ending in `gsd-planner`. On Claude,
-`installed_effort_mismatch` may appear because installed agent frontmatter still holds the old effort; that is drift
-the user fixes, see troubleshooting.md.
-
-### Add a reviewer and put it in a group
-
-Two edits: declare the reviewer, then list it in a group.
-
-```json
-"reviewers": { "qwen-review": { "cli": "opencode", "model": "<provider/model the user names>" } },
-"reviewer_groups": { "review-claude-plan": ["astra-review", "grok-review", "gemini-review", "qwen-review"] }
-```
-
-Confirm: `gsd-cli plan claude --config --json`; `reviewers` lists `qwen-review` with the adapter's effort from
-`reviewer_efforts`. Opencode reviewers are metered, not subscription; mention that. Use the model string the user
-gives; do not invent one.
-
-### Point a workflow at another reviewer group
-
-```json
-"workflows": { "plan": { "reviewer_groups": { "claude": "review-codex-plan", "codex": "review-codex-plan" } } }
-```
-
-Merge into the existing `plan` entry; do not replace its other keys. Confirm: preview `plan` for the runtime changed;
-`reviewers` is the new group.
-
-### Add a custom workflow
-
-All five fields are required, and permissions must name both runtimes:
-
-```json
-"workflows": {
-  "ship": {
-    "tasks": [],
-    "task_levels": { "verification": "high" },
-    "reviewer_groups": { "claude": "review-claude-plan", "codex": "review-codex-plan" },
-    "parallel_reviews": false,
-    "permissions": { "claude": "normal", "codex": "normal" }
-  }
+{
+  "gsd-executor": {"model": "gpt-6-astra", "effort": "xhigh"},
+  "gsd-verifier": {"effort": "high"}
 }
 ```
 
-Confirm: `gsd-cli ship codex --config --json`. A workflow only opens a session with these settings; it does not run a
-GSD skill. Give the user `gsd-cli ship codex` to run; never run it.
+The executor gets both explicit values. The verifier inherits its model from the phase assigned by the selected installed catalog. For a registered role with no recognized phase, supply both fields to cover it. With no override such a role stays uncovered. An explicit role missing from the selected catalog causes a preparation error. Preview identifies the policy path supplying each field.
 
-### Raise gsd.min_version
+Launch preparation writes `model_overrides.<role>` and `effort.agent_overrides.<role>` for covered roles. Unmanaged siblings survive. Claude additionally needs a readable installed Markdown definition for each covered role, in the `agents/` directory beside the selected `gsd-core/`. Its source directory must be distinct from the project's destination.
 
-```json
-"gsd": { "min_version": "1.22.0" }
-```
+## Reviewers
 
-Confirm with `gsd-cli check --json` first. If an installed GSD is older, `check` fails with `below_minimum`, every
-launch of that runtime is blocked, and the preview is `incomplete` with a diagnostic naming both versions. So warn
-before the edit if the installed version is below the new floor, and let the user decide. `--secure` does not bypass
-this. Lowering it is also a deliberate decision: it admits GSD versions the project has not required before.
+Each runtime’s `review` declares named `reviewer_instances` with a `cli` and `model`, an ordered `default_reviewers` list of declared names, `effort` for all three adapters (`claude`, `codex`, `opencode`), and boolean `parallel_lanes`. An empty roster is valid. Adapter effort is shared by reviewers using that CLI. Claude reviewer effort accepts `low`, `medium` or `high`. Codex and OpenCode reviewers also accept `xhigh`. To add an active reviewer, declare its name, CLI and model in `reviewer_instances` and include that name once in `default_reviewers`. Preview any blueprint of the same runtime to verify the roster. The starter selects the opposite runtime's reviewer plus Grok and Gemini, declares an inactive DeepSeek reviewer, and disables parallel lanes.
 
-### Change the session model for a level
+## Permissions and billing
 
-Session models are full IDs. Change `session_model` under the runtime and level; leave `agent_model` alone unless the
-user wants agents moved too (agent model is a separate key, and for Claude it is an alias):
+Both runtimes launch with full permission bypass by default. Add `--secure` to omit the automatic bypass flag. Explicitly forwarded options can still affect the child. The launcher checks subscription billing environment variables for the session and selected reviewer adapters. OpenRouter-backed reviewers incur usage charges.
 
-```json
-"runtimes": { "claude": { "medium": { "session_model": "<full model ID the user names>" } } }
-```
+## Persistent changes and upgrades
 
-Confirm: `gsd-cli plan claude medium --config --json`; `session.model` is the new ID and `session.argv` carries it.
-The preview shows the request only; the model's availability is not probed.
+Keep policy changes in `gsd-cli.config.json`. Review persistent GSD edits in `.planning/config.default.json`. Package upgrades preserve both files. The selected blueprint and installed catalog determine which paths the launcher owns during a launch. Changing the selected runtime or blueprint alone should leave the tracked default stable. See the [launcher reference](https://github.com/alexander-jacob/gsd-cli-repo-bootstrap/blob/v3.0.0/docs/LAUNCHER.md#automatic-capture-and-recovery) for conflicts and Claude file cleanup.
 
-## When a change takes effect
+## Change a single executor's effort
 
-- Policy is read at the next launch. A session that is already running keeps what it started with.
-- Claude agent effort also depends on the installed agent frontmatter in GSD's agent files. A policy edit does not
-  change those files, and the skill does not either; after an `agent_efforts` change, expect
-  `installed_effort_mismatch` until the user runs GSD's effort sync (troubleshooting.md).
-- `gsd_defaults` only seeds persistent GSD settings at `init`.
-- Model policy lives only in this file; `.planning/config.json` is regenerated from it at launch.
+For the Codex blueprint named `high`, edit only
+`runtimes.codex.blueprints.high.agents.gsd-executor.effort`. If the override does not exist,
+report its current inherited effort from the preview, then add the override after confirmation.
+Preserve any existing model on that role. Run `gsd-cli policy --json` and
+`gsd-cli codex high --config --json` to verify the value and its source. For Claude use the
+chosen Claude blueprint. To change a whole phase, edit its entry under `phases` instead.
+
+## Version-one policies
+
+Conversion is manual. Preserve the old policy and choose a blueprint for each runtime and former
+workflow/level combination the project still uses. Resolve the reviewer roster with the user if
+old workflows chose different reviewers. Follow the release's [migration guide](https://github.com/alexander-jacob/gsd-cli-repo-bootstrap/blob/v3.0.0/MIGRATION.md#convert-a-version-one-project-policy).
