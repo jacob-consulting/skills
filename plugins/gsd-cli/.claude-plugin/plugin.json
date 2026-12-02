@@ -1,7 +1,7 @@
 {
   "name": "gsd-cli",
   "description": "Inspect, explain and adjust gsd-cli runtime blueprints — session and agent effort, shared reviewers, GSD version checks and session history — through gsd-cli's JSON output.",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "author": { "name": "Alexander Jacob", "email": "alexander.jacob@jacob-consulting.de" },
   "homepage": "https://github.com/jacob-consulting/skills"
 }
