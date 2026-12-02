@@ -15,7 +15,7 @@
 When migrating a tracked working config, it removes that file from the Git index
 while keeping the local file. Review the staged change before committing.
 
-The [complete starter policy](https://github.com/alexander-jacob/gsd-cli-repo-bootstrap/blob/v3.0.0/examples/gsd-config-example.json)
+The [complete starter policy](https://github.com/alexander-jacob/gsd-cli-repo-bootstrap/blob/v3.1.0/examples/gsd-config-example.json)
 is the reference for all required fields. The snippets below are edits within
 that policy, not complete replacement files.
 
@@ -58,7 +58,7 @@ Both runtimes launch with full permission bypass by default. Add `--secure` to o
 
 ## Persistent changes and upgrades
 
-Keep policy changes in `gsd-cli.config.json`. Review persistent GSD edits in `.planning/config.default.json`. Package upgrades preserve both files. The selected blueprint and installed catalog determine which paths the launcher owns during a launch. Changing the selected runtime or blueprint alone should leave the tracked default stable. See the [launcher reference](https://github.com/alexander-jacob/gsd-cli-repo-bootstrap/blob/v3.0.0/docs/LAUNCHER.md#automatic-capture-and-recovery) for conflicts and Claude file cleanup.
+Keep policy changes in `gsd-cli.config.json`. Review persistent GSD edits in `.planning/config.default.json`. Package upgrades preserve both files. The selected blueprint and installed catalog determine which paths the launcher owns during a launch. Changing the selected runtime or blueprint alone should leave the tracked default stable. See the [launcher reference](https://github.com/alexander-jacob/gsd-cli-repo-bootstrap/blob/v3.1.0/docs/LAUNCHER.md#automatic-capture-and-recovery) for conflicts and Claude file cleanup.
 
 ## Change a single executor's effort
 
@@ -73,4 +73,4 @@ chosen Claude blueprint. To change a whole phase, edit its entry under `phases` 
 
 Conversion is manual. Preserve the old policy and choose a blueprint for each runtime and former
 workflow/level combination the project still uses. Resolve the reviewer roster with the user if
-old workflows chose different reviewers. Follow the release's [migration guide](https://github.com/alexander-jacob/gsd-cli-repo-bootstrap/blob/v3.0.0/MIGRATION.md#convert-a-version-one-project-policy).
+old workflows chose different reviewers. Follow the release's [migration guide](https://github.com/alexander-jacob/gsd-cli-repo-bootstrap/blob/v3.1.0/MIGRATION.md#convert-a-version-one-project-policy).

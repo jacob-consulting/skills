@@ -9,6 +9,10 @@ The plugin version is independent of the `gsd-cli` tool it works with.
 
 ## [Unreleased]
 
+### Changed
+- Require gsd-cli 3.1.0 or later. Point users who want to follow `/gsd-review` reviewers live, or reread past
+  review runs and reviewers' session logs, to `gsd-cli tui`, which the skill never runs itself.
+
 ## [0.6.0] — 2026-11-24
 
 ### Changed
