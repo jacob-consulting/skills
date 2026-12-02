@@ -10,8 +10,8 @@ Use the selected runtime and blueprint for every routing question. Each runtime 
 
 ## Rules
 
-1. **Probe first.** Run `gsd-cli --version`. It must print `gsd-cli X.Y.Z` with a version of 3.0.0 or later. If the
-   command fails, prints `unknown` or an older version, say gsd-cli 3.0.0 or later is required and stop. Do not fall
+1. **Probe first.** Run `gsd-cli --version`. It must print `gsd-cli X.Y.Z` with a version of 3.1.0 or later. If the
+   command fails, prints `unknown` or an older version, say gsd-cli 3.1.0 or later is required and stop. Do not fall
    back to parsing text.
 2. **Read through JSON.** Use `--json` for status, policy, check, previews and sessions. The version and schema probes have their own output formats. Run `gsd-cli schema NAME` only when a field's meaning is unclear.
 3. **Never launch.** Do not run `gsd-cli RUNTIME BLUEPRINT` without `--config`.
@@ -37,6 +37,7 @@ Check for envelope version 2 before interpreting these fields. Every `--json` ca
 | Is my GSD install good enough | `gsd-cli check [claude\|codex] --json` |
 | What a blueprint requests and which policy path supplied each field | `gsd-cli RUNTIME BLUEPRINT --config --json` |
 | What recent sessions actually ran, mismatches, which blueprint a session used | `gsd-cli sessions [claude\|codex] [--pick [N]] --json` |
+| Watch `/gsd-review` reviewers' findings as they arrive, or reread past review runs and reviewers' session logs | Give the user `gsd-cli tui [--phase PHASE]` to run: it is an interactive, read-only viewer with no `--json`, and needs the `tui` extra (`pipx install 'gsd-workflow-cli[tui]'`). Do not run it yourself |
 
 Discover blueprint names in `data.policy.runtimes.<runtime>.blueprints` from `policy --json`.
 For example, preview `gsd-cli codex high --config --json` if that name exists. For the executor, select the row in
