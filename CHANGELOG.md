@@ -9,6 +9,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.13.0] — 2026-12-09
+
+### Changed
+- The `django-crud-views-extensions` plugin is now at 0.2.0 and covers package 0.5.0, which requires
+  django-crud-views 1.0.0rc1.
+- The `django-crud-views` plugin is now at 0.18.1 and points to the extensions skill for date/time pickers and
+  type-ahead selects.
+
+## [1.12.0] — 2026-12-09
+
+### Changed
+- The `django-crud-views` plugin is now at 0.18.0, which also covers the Tabler and CoreUI themes
+  (`django-crud-views-tabler`, `django-crud-views-coreui`): using them, and the patterns for building a theme.
+
+## [1.11.0] — 2026-12-09
+
+### Changed
+- The `django-crud-views` plugin is now at 0.17.0 and describes package 1.0.0rc1, with new references for
+  buttons, bulk actions, manage pages and theming.
+
 ## [1.10.0] — 2026-12-02
 
 ### Changed
@@ -104,3 +124,6 @@ First versioned release of the marketplace itself.
 [1.8.0]: https://github.com/jacob-consulting/skills/releases/tag/marketplace--v1.8.0
 [1.9.0]: https://github.com/jacob-consulting/skills/releases/tag/marketplace--v1.9.0
 [1.10.0]: https://github.com/jacob-consulting/skills/releases/tag/marketplace--v1.10.0
+[1.11.0]: https://github.com/jacob-consulting/skills/releases/tag/marketplace--v1.11.0
+[1.12.0]: https://github.com/jacob-consulting/skills/releases/tag/marketplace--v1.12.0
+[1.13.0]: https://github.com/jacob-consulting/skills/releases/tag/marketplace--v1.13.0
