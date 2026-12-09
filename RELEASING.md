@@ -9,6 +9,17 @@ Two things in this repo are versioned, on their own schedules.
 
 A plugin release does not bump the marketplace version, and vice versa.
 
+**Versions are semver**: `X.Y.Z`, or a pre-release `X.Y.Z-<id>` such as `1.0.0-rc.1` (no build metadata).
+A pre-release sorts below its release (`0.18.1` < `1.0.0-rc.1` < `1.0.0-rc.2` < `1.0.0`), and `release.sh`
+compares by semver precedence, so it accepts each of these steps in order and refuses to go back.
+
+**Most plugin versions are independent of what they document.** One exception: from 1.0 on, the
+`django-crud-views` plugin's version **matches the django-crud-views package version**, written the semver
+way. Package `1.0.0rc1` (PEP 440) is plugin `1.0.0-rc.1`, `1.0.0rc2` is `1.0.0-rc.2`, `1.0.0` is `1.0.0`.
+A skill-only fix between package releases bumps the patch digit after the final release (`1.0.1` documents
+package `1.0.x`); during the rc period it waits for the next rc unless it can't, in which case append a
+further identifier (`1.0.0-rc.1.1`). See jacob-consulting/skills#3.
+
 **A plugin's version appears in exactly one file.** Plugin entries in `marketplace.json` carry no
 `version` key — `scripts/validate.py` fails if one appears. This mirrors Anthropic's
 `claude-plugins-official` marketplace, whose plugin entries are versionless.
@@ -83,12 +94,12 @@ does not care which branch you are on. It never pushes.
 `.github/workflows/validate.yml` runs `scripts/validate.py` on every pull request and every push
 to `main`. It verifies that:
 
-- every `plugin.json` parses and has a `name`, `description`, and semver `version`
+- every `plugin.json` parses and has a `name`, `description`, and semver `version` (pre-releases allowed)
 - every marketplace entry resolves to a real plugin directory, its name matches that plugin's
   manifest, and it carries no `version` key
 - every plugin on disk is listed in the marketplace
 - each changelog has a section for the version currently shipping
-- `metadata.version` is semver and the root changelog documents it
+- `metadata.version` is semver (pre-releases allowed) and the root changelog documents it
 - every `SKILL.md` has valid YAML frontmatter with a `name` and a `description` of at most 1024
   characters
 
