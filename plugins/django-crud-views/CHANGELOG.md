@@ -10,6 +10,8 @@ The plugin version is independent of the `django-crud-views` package it document
 
 ## [Unreleased]
 
+## [0.18.0] — 2026-12-09
+
 ### Added
 - `theming.md`: "Using a published theme (Tabler, CoreUI)" covers installing and configuring `django-crud-views-tabler`
   and `django-crud-views-coreui` 0.1.0: `INSTALLED_APPS` order, `CRUD_VIEWS_EXTENDS`, crispy packs, what the theme
@@ -324,3 +326,4 @@ Initial published release — the `django-crud-views` skill packaged as a Claude
 [0.15.3]: https://github.com/jacob-consulting/skills/releases/tag/django-crud-views--v0.15.3
 [0.16.0]: https://github.com/jacob-consulting/skills/releases/tag/django-crud-views--v0.16.0
 [0.17.0]: https://github.com/jacob-consulting/skills/releases/tag/django-crud-views--v0.17.0
+[0.18.0]: https://github.com/jacob-consulting/skills/releases/tag/django-crud-views--v0.18.0
