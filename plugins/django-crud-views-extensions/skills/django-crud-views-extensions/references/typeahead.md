@@ -254,8 +254,8 @@ of `<body>`, so it works in Bootstrap 5 modals — but an ancestor with `overflo
 
 ### Modals and dynamic content
 
-Both widgets initialise on `DOMContentLoaded`, on crud_views' `cv:modal:loaded` event and — *since 0.3.3*, with
-django-crud-views ≥ 0.29.4 — on `cv:formset:row-added`, which crud_views dispatches on each formset row added via
+Both widgets initialise on `DOMContentLoaded`, on crud_views' `cv:modal:loaded` event and — *since 0.3.3* — on
+`cv:formset:row-added`, which crud_views dispatches on each formset row added via
 the add button. For other dynamically added content (your own AJAX, your own row cloning):
 
 ```javascript

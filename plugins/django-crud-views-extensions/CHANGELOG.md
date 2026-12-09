@@ -10,6 +10,10 @@ The plugin version is independent of the `django-crud-views-extensions` package 
 
 ## [Unreleased]
 
+### Changed
+- Requires django-crud-views ≥ 1.0.0rc1 (package floor raised from 0.29); the 0.29.4 formset-row qualifiers are
+  gone.
+
 ### Added
 - Package 0.4.0: typeahead skins read `--cv-*` CSS tokens with hard fallbacks; the Skins reference lists them.
 

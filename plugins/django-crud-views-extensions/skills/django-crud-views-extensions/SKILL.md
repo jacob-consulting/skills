@@ -17,7 +17,7 @@ The apps are named as if they lived in django-crud-views itself: import paths (`
 and settings keys (`CRUD_VIEWS_<NAME>`) stay stable if an app moves into the core package. Don't invent other
 import paths.
 
-Requirements: Python ≥ 3.12, django-crud-views ≥ 0.29, jQuery (datetimepicker only). For ViewSets, views, tables
+Requirements: Python ≥ 3.12, django-crud-views ≥ 1.0.0rc1, jQuery (datetimepicker only). For ViewSets, views, tables
 and forms themselves, see the **django-crud-views** skill; this skill covers only the widgets.
 
 Read the reference for the app you're working with — it has the full API, settings, and edge cases:
@@ -184,6 +184,6 @@ Lookups, widgets, endpoint, security, skins, pipeline: [references/typeahead.md]
 | Lookup defined outside `<app>/typeahead.py` and never imported | Put it in `typeahead.py` (autodiscovered) or import it from `AppConfig.ready()` |
 | Registering the same lookup name twice | `ImproperlyConfigured`; names are global — namespace them `"<app>.<use_case>"` |
 | Secrets in `bind()` params | Tokens are signed, not encrypted — params are visible in the page source |
-| Typeahead in content added by your own JS stays inert | Call `window.cvTypeahead.init(container)` / `window.cvTypeaheadSelect.init(container)`; crud-views modals and crud-views formset rows (≥ 0.3.3 with django-crud-views ≥ 0.29.4) are handled automatically |
-| Picker / typeahead dead in a formset row added with the add button | Upgrade to django-crud-views ≥ 0.29.4 and this package ≥ 0.3.3 (`cv:formset:row-added`); on older versions call the `init` functions yourself |
+| Typeahead in content added by your own JS stays inert | Call `window.cvTypeahead.init(container)` / `window.cvTypeaheadSelect.init(container)`; crud-views modals and crud-views formset rows (≥ 0.3.3) are handled automatically |
+| Picker / typeahead dead in a formset row added with the add button | Upgrade this package to ≥ 0.3.3 (`cv:formset:row-added`); on older versions call the `init` functions yourself |
 | `TypeaheadSelect` popup cut off | It renders inside the widget (so it works in Bootstrap modals); an ancestor with `overflow: hidden` clips it |
