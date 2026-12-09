@@ -1,7 +1,7 @@
 # Theming and JavaScript
 
-How to change the stock bootstrap5 look and browser behaviour with registered hooks instead of template copies, and
-how a downstream theme app (like `crud_views_tabler` / `crud_views_coreui`) is built: the compatibility surface,
+How to use a published theme (Tabler, CoreUI), how to change the stock bootstrap5 look and browser behaviour with
+registered hooks instead of template copies, and how a downstream theme app (like `crud_views_tabler` / `crud_views_coreui`) is built: the compatibility surface,
 startup registrations, CSS tokens, theme-facing class keys, form/alert/table/heading template hooks, the
 `cv.adapters` JavaScript contract, events and initializers, and the 1.0 theme upgrade. The base-template contract,
 template list and template tags are in [templates-and-navigation.md](templates-and-navigation.md); icons in
@@ -9,6 +9,7 @@ template list and template tags are in [templates-and-navigation.md](templates-a
 
 ## Contents
 
+- [Using a published theme (Tabler, CoreUI)](#using-a-published-theme-tabler-coreui) (install, settings, icons, branding, menus)
 - [Which mechanism](#which-mechanism)
 - [Compatibility surface](#compatibility-surface)
 - [Theme app basics](#theme-app-basics)
@@ -20,7 +21,80 @@ template list and template tags are in [templates-and-navigation.md](templates-a
 - [Alerts](#alerts)
 - [Other template contracts](#other-template-contracts) (dropdown DOM, disabled/authorized data, tables, navbar, manage)
 - [JavaScript](#javascript) (scripts, `cv.adapters`, factory, modal, tooltip, alert, events, initializers)
+- [Patterns from the shipped themes](#patterns-from-the-shipped-themes) (structure, class table, overrides, tokens, checks, tests)
 - [Upgrading a downstream theme to 1.0](#upgrading-a-downstream-theme-to-10)
+
+## Using a published theme (Tabler, CoreUI)
+
+Two themes are on PyPI, each needing django-crud-views **1.0.0rc1 or later** (an older pin fails to resolve). Each is
+two apps: a plain-Django UI kit (`django_tabler` / `django_coreui`: page shell, crispy template pack, inline-SVG
+icons, sign-in page) and the bridge to crud_views (`crud_views_tabler` / `crud_views_coreui`).
+
+```bash
+pip install django-crud-views-tabler     # or django-crud-views-coreui (both 0.1.0); their
+                                         # pin django-crud-views>=1.0.0rc1 pulls the rc without --pre
+```
+
+```python
+INSTALLED_APPS = [
+    # django.contrib.*, ...
+    "crispy_forms",
+    "django_tables2",
+    "django_filters",
+    "django_tabler",                    # or "django_coreui"   (UI kit + crispy pack)
+    "crud_views_tabler",                # or "crud_views_coreui": MUST come before crud_views
+    "crud_views.apps.CrudViewsConfig",
+    # crud_views_object_detail, crud_views_workflow, ... anywhere after
+    "myapp",
+]
+CRUD_VIEWS_EXTENDS = "crud_views_tabler/page.html"           # or "crud_views_coreui/page.html"
+CRISPY_TEMPLATE_PACK = "crispy_tabler"                         # or "crispy_coreui"
+CRISPY_ALLOWED_TEMPLATE_PACKS = ("crispy_tabler",)             # or ("crispy_coreui",)
+DJANGO_TABLES2_TEMPLATE = "crud_views/table/bootstrap5.html"   # the theme's override of this name
+COREUI = {"edition": "free"}                                   # CoreUI only; "free" is the only edition (django_coreui.E001)
+```
+
+- Don't add `crispy_bootstrap5` or `django_bootstrap5` to `INSTALLED_APPS`: the theme's pack replaces them (the
+  `crispy-bootstrap5` distribution stays installed as a dependency).
+- The theme registers everything in its `ready()`: icon library and an icon for every semantic name, the button
+  class table, label-mode floor `{"form": "both"}` (form buttons show icon + label), JS namespace (`tabler` /
+  `coreui`), data prefix (CoreUI only: `coreui`), toolbar tooltips below, and its stylesheet via `register_assets`.
+  A project needs **no** button, icon or JS settings; override single entries with `CRUD_VIEWS_BUTTON_CLASSES` /
+  `CRUD_VIEWS_ICONS` / `CRUD_VIEWS_LABEL_MODE_DEFAULTS`, which beat the theme.
+- **Icons** are `tabler:<name>` (Tabler outline, e.g. `icon_header="tabler:building-store"`) or `coreui:cil-<name>`
+  (CoreUI Icons Free). Only icons in the kit's `ICONS` dict render; add more at startup in an `AppConfig.ready()`:
+  `django_tabler.icons.ICONS["rocket"] = ["<path d>", ...]` (the `d` strings of the SVG paths) or
+  `django_coreui.icons.ICONS["cil-rocket"] = "<path .../>"` (inner SVG, 512×512 viewBox). Font Awesome classes on
+  views are not translated: use semantic names or the theme prefix. Templates outside crud_views use the kit's
+  `{% load tabler %}{% icon "users" %}` / `{% load coreui %}{% icon "cil-people" %}`, with aliases in
+  `TABLER_ICON_ALIASES` / `COREUI_ICON_ALIASES`.
+- **Checks:** `crud_views_tabler.W001` / `crud_views_coreui.W001` (a theme-prefixed icon with no SVG),
+  `crud_views_coreui.E002` (theme listed after `crud_views`; Tabler has no such check, the symptom is the stock look).
+  Run `manage.py check --fail-level WARNING`.
+- **Add to every CRUD page** by pointing `CRUD_VIEWS_EXTENDS` at your own template that extends the theme page:
+  `{% extends "crud_views_tabler/page.html" %}{% block actions %}{{ block.super }}…{% endblock %}`. Blocks come from
+  the kit's `layouts/app.html` (`page_header_before`, `page_header_top`, `breadcrumb`, `page_heading` around
+  `page_title`, `subtitle`, `actions`, `messages`, `content`, plus `extra_head` / `extra_js`; CoreUI also `pretitle`,
+  `title`, `body`). Non-CRUD pages extend `django_tabler/layouts/app.html` / `django_coreui/layouts/app.html` directly.
+- **Branding:** override the kit's include templates from a project `TEMPLATES[0]["DIRS"]` directory:
+  `django_<kit>/includes/site_name.html`, `brand.html`, `head.html` (favicon, your CSS), `nav_menu.html`,
+  `user_menu_items.html` (keep the Sign out form), `layout_defaults.html`, `footer.html`. The primary colour is a CSS
+  variable in a stylesheet loaded from `head.html`: `:root { --tblr-primary: #a0522d; --tblr-primary-rgb: 160, 82, 45; }`
+  (CoreUI: `--cui-primary` / `--cui-primary-rgb`, and restate `.btn-primary` / `.btn-outline-primary`, which CoreUI
+  compiles from the hex value).
+- **Layout defaults** are JSON in `layout_defaults.html`: Tabler keys `layout`, `navbar-position`, `navbar-style`,
+  `navbar-theme`, `sidebar` (e.g. `{"navbar-position": "vertical", "navbar-theme": "dark"}`); CoreUI keys `theme`
+  (`light`/`dark`/`auto`) and `sidebar` (`default`/`narrow`/`unfoldable`), where an unknown key or value raises
+  `ValueError` at render. Users override them through the layout switch (stored in `localStorage`).
+- **Menu:** `nav_menu.html` renders `<li>` items into the shell's list (Tabler includes it twice, with
+  `nav_layout="horizontal"` and `"vertical"`; CoreUI once, in the sidebar). With experimental navigation, render the
+  theme's own menu template, not the stock `navbar.html` (which brings its own `<nav><ul>`):
+  `{% render_navigation main template="crud_views_tabler/navigation/menu_horizontal.html" %}` (or
+  `menu_vertical.html`; CoreUI: `crud_views_coreui/navigation/menu_sidebar.html`). Only top-level links and one level
+  of group children render. Tree pages still include upstream's `navigation.css` / `tree.js` themselves.
+- **Formsets** still need jQuery in your base template (`formset.js` is the only core script using it); the themes
+  load none.
+- Type-ahead widgets of django-crud-views-extensions are styled from extensions 0.4.0 on.
 
 ## Which mechanism
 
@@ -611,6 +685,91 @@ Keep the provisional `cv-data-toggle-*` conditional attributes in overrides (see
 (`formsets/control.html`) need `data-cv-class` and `data-cv-class-danger` (read by `formset.js`) plus
 `data-cv-tooltip="formset"` and translated `title`s. Bulk toolbar markers: `data-cv-bulk`, `data-cv-bulk-item`,
 `data-cv-bulk-all`, `data-cv-bulk-count`, `data-cv-bulk-action`, `data-cv-bulk-enhanced`.
+
+## Patterns from the shipped themes
+
+What `crud_views_tabler` and `crud_views_coreui` (both built only on the hooks in this file) show about building a
+theme. CoreUI needs two template overrides, Tabler eight; neither overrides a button template.
+
+**Structure.** Split a plain-Django UI kit (shell layout, crispy pack, icon SVGs, no crud_views import) from a thin
+bridge app. The bridge's `page.html` (the `CRUD_VIEWS_EXTENDS` target) extends the kit's layout and maps crud_views'
+pieces onto its slots: `{% cv_breadcrumb %}` → breadcrumb, `{% cv_heading %}` with `{% cv_header %}` → page title
+(so `CRUD_VIEWS_HEADER_LEVEL` applies), `{% cv_paragraph %}` → subtitle, `{% cv_context_actions object %}` → the
+header's action area, `{% cv_messages %}` → messages, `cv_filter` / `cv_content` / `{% cv_config %}` → content,
+`{% cv_css %}` / `{% cv_js %}` → head / end of body, and the ViewSet Navigation owner row and tabs
+(`cv_navbar.icon`, `cv_navbar.label`, `{% cv_navbar_items %}` in a `cv_navbar` block) at the top of the page header.
+
+**`ready()` registers everything**, so projects configure nothing (see the CoreUI example under
+[Startup registrations](#startup-registrations)), plus the theme stylesheet through
+`register_assets("<app>", css=[...])` ([assets.md](assets.md)) so no base-template edit is needed.
+
+**Class table.**
+- Keep it in one module (`buttons.py`) as a dict and register it whole. Hold **every action key twice**:
+  `location:variant` for labelled buttons and `location:variant:icon` for icon-only ones, which carries the square
+  class (`btn-icon`, or a theme class such as `cv-coreui-icon-btn` when the kit has none). The mode key wins when the
+  resolved label mode matches, the base key otherwise.
+- Register optional-app keys only when the app is installed, or `crud_views.W362` fires:
+  ```python
+  def theme_button_classes(is_installed):
+      classes = dict(THEME_BUTTON_CLASSES)
+      if not is_installed("crud_views_workflow"):
+          classes = {k: v for k, v in classes.items() if not k.startswith("workflow:")}
+      if not is_installed("crud_views_experimental"):
+          classes = {k: v for k, v in classes.items() if not k.startswith("experimental-navigation-")}
+      return classes
+  # in ready(): register_button_classes(theme_button_classes(self.apps.is_installed))
+  ```
+- Set `bulk:primary|secondary|tertiary|danger` (+ `:icon`) to the `context:*` values: the bulk toolbar is a
+  page-level row like the context toolbar. `card:root` usually drops upstream's `mb-3` in a gap-based grid (Tabler
+  `card`) or keeps a gutter where the grid has none (CoreUI `card mb-4`). Manage-page badges should use named colours,
+  not `primary`: its legend names them ("Blue: required permission · Magenta: required group").
+- Experimental navigation tree keys: add your own classes (e.g. `cv-tabler-tree-row`) next to the kit's utilities and
+  style only those classes. Upstream keeps the tree's visual defaults in `:where()`, so any class wins regardless of
+  stylesheet order; select the current item by `[aria-current]`, not by the `link-active` class, so projects may
+  override that key.
+
+**Template overrides: extend, don't copy.** Worth overriding: `crud_views/snippets/form_frame.html` (form in a card;
+bare when `request.headers.x_cv_modal`), `crud_views/table/bootstrap5.html` (table on a card, pagination in the
+footer; CoreUI extends upstream's table and fills three blocks with `{{ block.super }}`), `modal/shell.html` (keep
+the ids `cv-modal`, `cv-modal-dialog`, `cv-modal-content`), `tags/alert.html` (the one frame for every alert),
+`tags/list_filter.html` / `list_filter.inner.html`. Traps:
+- An override of `crud_views/tags/card.html` must not extend `crud_views/tags/card.html` (it would extend itself);
+  project card templates *with another name* should extend it and fill `card_root`, `card_header`, `card_title`,
+  `card_content`, `card_actions`, and then work with or without the theme. A footer for the actions needs the card
+  override, since stock actions sit in the body.
+- Overriding `view_card.content.html` silently drops the bulk toolbar and the per-card `bulk:card-cell` checkbox
+  wrapper (upstream has no block for them): copy both fragments from upstream's template.
+
+**CSS tokens.** Map the six `--cv-*` tokens from your kit's variables in the theme stylesheet (Tabler on
+`:root, [data-bs-theme]`; CoreUI on the elements the rules style, so `[data-coreui-theme]` subtrees follow). Check
+each source variable in dark mode: CoreUI's `--cui-secondary-text-emphasis` stays dark, so CoreUI maps
+`--cv-secondary-text-emphasis` from `--cui-body-color`. Tabler maps `--cv-body-bg` from the card surface
+(`--tblr-bg-surface`), because formset rows sit on cards. django-crud-views-extensions' type-ahead (0.4.0+) reads two
+more: `--cv-border-color-translucent` and `--cv-highlight-bg`. A kit whose `.btn` reads its own variable needs the
+help-button bridge shown under [CSS tokens](#css-tokens).
+
+**JavaScript.** With the namespace (and prefix) registered, the stock adapters drive the kit's components and a theme
+ships no script; the kit's bundle may load `defer`red. Tabler: `register_js_namespace("tabler")`, prefix stays `bs`.
+CoreUI: namespace and prefix `coreui`; its dropdowns then open through CoreUI's own data API (there is no dropdown
+adapter).
+
+**Bootstrap forks: translate, don't assume.** CoreUI's plain `.btn` is transparent (use `btn btn-outline-secondary`
+where Tabler's `btn` is a bordered button), it has no `btn-icon` (theme class), Tabler's `bg-<c>-lt` badges are
+`bg-<c>-subtle text-<c>-emphasis`, `btn-list` is `d-flex flex-wrap gap-2`, `table-vcenter` is `align-middle`, and
+palette colours without utilities (`--cui-blue`, `--cui-pink`) need theme classes. `breadcrumb:list` = `breadcrumb my-0`
+where the kit puts the breadcrumb in a header row.
+
+**Ship your own checks** (`@register(Tags.templates)` in a `checks.py` imported from `ready()`):
+- app order: an `Error` when the theme comes after `crud_views` in `apps.get_app_configs()`;
+- icons: for each name in `get_icons()`, `resolve_icon(name)`; warn when the prefix is yours and the SVG is missing.
+  Skip the check when `get_icon_renderer("<prefix>")` is no longer your renderer (the project remapped it).
+
+**Guard tests that catch upstream drift** (nothing upstream detects a stale override):
+- copied fragments (e.g. the bulk toolbar include) equal the installed upstream template;
+- with a custom data prefix, no rendered page or modal partial contains `data-bs-`, and no upstream template or
+  script hard-codes it;
+- parse upstream's CSS and fail on a `--cv-*` token the theme does not map;
+- the overridden template set is exactly the intended one (e.g. `view_*.content.html` are *not* overridden).
 
 ## Upgrading a downstream theme to 1.0
 

@@ -1,6 +1,6 @@
 ---
 name: django-crud-views
-description: "Build, upgrade and debug UIs with the django-crud-views package (crud_views). Use whenever code uses or is being built on it: ViewSet/ParentViewSet wiring and nested ancestor permissions (AncestorPolicy), List/Detail/Create/Update/Delete views with django-tables2, django-filter and crispy forms, bulk actions, delete previews, per-object Guardian access, django-fsm workflows, formsets, polymorphic models, property grids, non-ORM Resource data, buttons (variants, label modes, CRUD_VIEWS_BUTTON_CLASSES), action menus, icons, base templates, messages, navbar, themes and cv.adapters, static assets with CSP/SRI or django-pipeline, manage pages and cv_access, system checks like viewset.E268, and upgrading from 0.x to 1.0. Also when code imports crud_views, crud_views_guardian, crud_views_workflow, crud_views_polymorphic or crud_views_object_detail. Not for DRF, the Django admin, or plain generic views."
+description: "Build, upgrade and debug UIs with the django-crud-views package (crud_views). Use whenever code uses or is being built on it: ViewSet/ParentViewSet wiring and nested ancestor permissions (AncestorPolicy), List/Detail/Create/Update/Delete views with django-tables2, django-filter and crispy forms, bulk actions, delete previews, per-object Guardian access, django-fsm workflows, formsets, polymorphic models, property grids, non-ORM Resource data, buttons (variants, label modes, CRUD_VIEWS_BUTTON_CLASSES), action menus, icons, base templates, messages, navbar, the Tabler and CoreUI themes and building your own, cv.adapters, static assets with CSP/SRI or django-pipeline, manage pages and cv_access, system checks like viewset.E268, and upgrading from 0.x to 1.0. Also when code imports crud_views, crud_views_guardian, crud_views_workflow, crud_views_polymorphic or crud_views_object_detail. Not for DRF, the Django admin, or plain generic views."
 ---
 
 # django-crud-views
@@ -40,7 +40,7 @@ strict mode), and guessing produces code that silently does nothing or fails `ma
 | Base template contract, template tags, flash messages (`cv_messages`, `cv_alert`), headings, breadcrumbs, navbar, experimental navigation | [templates-and-navigation.md](references/templates-and-navigation.md) |
 | Icons: `CRUD_VIEWS_ICONS`, `{% cv_icon %}`, `prefix:name` values, Bootstrap Icons / SVG / theme libraries | [icons.md](references/icons.md) |
 | Static assets, CSP nonces, SRI, django-pipeline bundling | [assets.md](references/assets.md) |
-| Restyling without copying templates, `cv.adapters` / JS events, CSS tokens, building a downstream theme (Tabler, CoreUI) | [theming.md](references/theming.md) |
+| Using the Tabler or CoreUI theme (`django-crud-views-tabler` / `-coreui`: settings, icons, branding, menus); restyling without copying templates, `cv.adapters` / JS events, CSS tokens; building your own theme | [theming.md](references/theming.md) |
 | All `CRUD_VIEWS_*` settings | [settings.md](references/settings.md) |
 | A system check fired (`viewset.E255`, `crud_views.W357`, …) | [system-checks.md](references/system-checks.md) |
 | Every ViewSet / view attribute, mixins, columns, stable import paths | [api-reference.md](references/api-reference.md) |
@@ -305,5 +305,6 @@ Rows marked **1.0** are breaking changes or silent breaks of 1.0.0rc1; the full 
 | `PIPELINE` built with `[*cv_sources("js"), ...]` → `AppRegistryNotReady` | Keep it lazy: `cv_sources("js", before=[...], after=[...])` or `[...] + cv_sources("js")` | assets.md |
 | Extension bundled by pipeline in CDN mode (`W345`) | Switch the extension to vendored mode; list CDN entries with `manage.py cv_assets --external` | assets.md |
 | **1.0** Replacing the whole `cv.adapters = {...}` map: alert close throws | Assign single entries; a custom modal adapter needs `onHidden` | theming.md |
+| Tabler/CoreUI theme installed but pages look stock | The theme app must come before `crud_views` in `INSTALLED_APPS`, and `CRUD_VIEWS_EXTENDS` must point at the theme's `page.html` (CoreUI: `crud_views_coreui.E002`) | theming.md |
 | Copying a stock template to change a class or colour | Prefer `CRUD_VIEWS_BUTTON_CLASSES` keys, `--cv-*` CSS tokens and the template hooks; copies break on upgrades | theming.md |
 | `ImportError` on `import crud_views` | `django-filter` and `django-crispy-forms` are required dependencies; fix the install | |
