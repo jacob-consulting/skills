@@ -10,6 +10,16 @@ The plugin version is independent of the `django-crud-views-extensions` package 
 
 ## [Unreleased]
 
+## [0.2.0] — 2026-12-09
+
+### Changed
+- Package 0.5.0: requires django-crud-views ≥ 1.0.0rc1 (was ≥ 0.29); the requirements line says which package
+  version needs which floor, and the 0.29.4 formset-row qualifiers are gone. The install section notes that the
+  pre-release pin needs no `--pre` and that the widget API is unchanged.
+- New Common Mistakes row for upgrading to 0.5.0: what rc1 breaks in the project (ancestor policy for custom
+  nested actions, modal-size tokens, `django-bootstrap5` no longer pulled in), routed to the django-crud-views skill.
+  The description mentions the upgrade.
+
 ### Added
 - Package 0.4.0: typeahead skins read `--cv-*` CSS tokens with hard fallbacks; the Skins reference lists them.
 
@@ -29,3 +39,4 @@ The plugin version is independent of the `django-crud-views-extensions` package 
 
 [0.1.0]: https://github.com/jacob-consulting/skills/releases/tag/django-crud-views-extensions--v0.1.0
 [0.1.1]: https://github.com/jacob-consulting/skills/releases/tag/django-crud-views-extensions--v0.1.1
+[0.2.0]: https://github.com/jacob-consulting/skills/releases/tag/django-crud-views-extensions--v0.2.0
