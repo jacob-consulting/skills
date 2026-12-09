@@ -1,6 +1,6 @@
 ---
 name: django-crud-views-extensions
-description: "Add date/time pickers and server-backed type-ahead selects to Django forms and django-filter filters with the django-crud-views-extensions package (apps crud_views_widget_datetimepicker and crud_views_widget_typeahead). Use when adding DateTimePickerInput / DatePickerInput / TimePickerInput or an xdsoft jQuery DateTimePicker to a form; making date formats follow the request locale; serving the picker from vendored static files instead of a CDN (GDPR, cv_vendor_datetimepicker); replacing a ModelChoiceField or filter dropdown over thousands of rows (users, members, customers) with an autocomplete / type-ahead / searchable select; writing typeahead lookups (TypeaheadLookup, register_lookup, register_user_lookup), binding TypeaheadField / TypeaheadFilter with bind(), using TypeaheadSelect; skinning the typeahead; bundling either app with django-pipeline; configuring CRUD_VIEWS_DATETIMEPICKER or CRUD_VIEWS_TYPEAHEAD; diagnosing checks crud_views.E332/E333/W330/W331; or when code imports crud_views_widget_*."
+description: "Add date/time pickers and server-backed type-ahead selects to Django forms and django-filter filters with the django-crud-views-extensions package (apps crud_views_widget_datetimepicker and crud_views_widget_typeahead). Use when adding DateTimePickerInput / DatePickerInput / TimePickerInput or an xdsoft DateTimePicker to a form; making date formats follow the request locale; serving the picker from vendored static files instead of a CDN (GDPR, cv_vendor_datetimepicker); replacing a ModelChoiceField or filter dropdown over thousands of rows with an autocomplete / type-ahead / searchable select; writing typeahead lookups (TypeaheadLookup, register_lookup, register_user_lookup), binding TypeaheadField / TypeaheadFilter with bind(), using TypeaheadSelect; skinning the typeahead; bundling either app with django-pipeline; configuring CRUD_VIEWS_DATETIMEPICKER or CRUD_VIEWS_TYPEAHEAD; diagnosing checks crud_views.E332/E333/W330/W331; upgrading to 0.5.0 (crud-views 1.0); or when code imports crud_views_widget_*."
 ---
 
 # django-crud-views-extensions
@@ -17,8 +17,9 @@ The apps are named as if they lived in django-crud-views itself: import paths (`
 and settings keys (`CRUD_VIEWS_<NAME>`) stay stable if an app moves into the core package. Don't invent other
 import paths.
 
-Requirements: Python ≥ 3.12, django-crud-views ≥ 1.0.0rc1, jQuery (datetimepicker only). For ViewSets, views, tables
-and forms themselves, see the **django-crud-views** skill; this skill covers only the widgets.
+Requirements: Python ≥ 3.12, django-crud-views ≥ 1.0.0rc1 (*since package 0.5.0*; 0.4.x runs on ≥ 0.29), jQuery
+(datetimepicker only). For ViewSets, views, tables and forms themselves, see the **django-crud-views** skill; this
+skill covers only the widgets.
 
 Read the reference for the app you're working with — it has the full API, settings, and edge cases:
 
@@ -35,6 +36,9 @@ Docs: <https://django-crud-views-extensions.readthedocs.io/en/stable/> · Live d
 ```bash
 pip install django-crud-views-extensions   # or: uv add django-crud-views-extensions
 ```
+
+Package 0.5.0 pins `django-crud-views>=1.0.0rc1`; because the pin names a pre-release, pip and uv install the rc
+without `--pre`. The widget API, settings and checks are unchanged from 0.4.x.
 
 ```python
 INSTALLED_APPS = [
@@ -186,4 +190,5 @@ Lookups, widgets, endpoint, security, skins, pipeline: [references/typeahead.md]
 | Secrets in `bind()` params | Tokens are signed, not encrypted — params are visible in the page source |
 | Typeahead in content added by your own JS stays inert | Call `window.cvTypeahead.init(container)` / `window.cvTypeaheadSelect.init(container)`; crud-views modals and crud-views formset rows (≥ 0.3.3) are handled automatically |
 | Picker / typeahead dead in a formset row added with the add button | Upgrade this package to ≥ 0.3.3 (`cv:formset:row-added`); on older versions call the `init` functions yourself |
+| Upgrading to 0.5.0 breaks the project although the widget code is untouched | 0.5.0 pulls in django-crud-views 1.0.0rc1, whose breaking changes hit the project, not the widgets: custom actions on child ViewSets need an `ancestor_policy` entry (`viewset.E268`), `cv_modal_size` takes `"sm"`/`"lg"`/`"xl"`, `django-bootstrap5` is no longer pulled in (list it yourself if templates use its tags). Follow the **django-crud-views** skill's migration reference |
 | `TypeaheadSelect` popup cut off | It renders inside the widget (so it works in Bootstrap modals); an ancestor with `overflow: hidden` clips it |
