@@ -10,6 +10,18 @@ The plugin version is independent of the `django-crud-views` package it document
 
 ## [Unreleased]
 
+### Added
+- `theming.md`: "Using a published theme (Tabler, CoreUI)" covers installing and configuring `django-crud-views-tabler`
+  and `django-crud-views-coreui` 0.1.0: `INSTALLED_APPS` order, `CRUD_VIEWS_EXTENDS`, crispy packs, what the theme
+  registers, `tabler:` / `coreui:` icons and adding SVGs, theme checks, the page blocks, branding, layout defaults and
+  menus with experimental navigation.
+- `theming.md`: "Patterns from the shipped themes" covers the UI-kit/bridge split, the `page.html` slot mapping, the
+  labelled/`:icon` key pairs, conditional class keys for optional apps, which overrides are worth it (and the card and
+  bulk traps), token mapping in dark mode, Bootstrap-fork translation, theme system checks and drift-guard tests.
+
+### Changed
+- `SKILL.md`: the routing row, description and a Common mistakes row name the Tabler and CoreUI themes.
+
 ## [0.17.0] — 2026-12-09
 
 ### Added
