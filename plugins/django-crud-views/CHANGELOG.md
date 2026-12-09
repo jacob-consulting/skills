@@ -12,6 +12,8 @@ package's release history.
 
 ## [Unreleased]
 
+## [1.0.0-rc.1] — 2026-12-09
+
 ### Changed
 - The plugin version now matches the package version: this release, `1.0.0-rc.1`, documents package
   `1.0.0rc1`. The skill content is the same as 0.18.1, which already described 1.0.0rc1.
@@ -340,3 +342,4 @@ Initial published release — the `django-crud-views` skill packaged as a Claude
 [0.17.0]: https://github.com/jacob-consulting/skills/releases/tag/django-crud-views--v0.17.0
 [0.18.0]: https://github.com/jacob-consulting/skills/releases/tag/django-crud-views--v0.18.0
 [0.18.1]: https://github.com/jacob-consulting/skills/releases/tag/django-crud-views--v0.18.1
+[1.0.0-rc.1]: https://github.com/jacob-consulting/skills/releases/tag/django-crud-views--v1.0.0-rc.1
