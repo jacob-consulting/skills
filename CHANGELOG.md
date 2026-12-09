@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- The `django-crud-views-extensions` plugin is now at 0.2.0 and covers package 0.5.0, which requires
+  django-crud-views 1.0.0rc1.
+- The `django-crud-views` plugin is now at 0.18.1 and points to the extensions skill for date/time pickers and
+  type-ahead selects.
+
 ## [1.12.0] — 2026-12-09
 
 ### Changed
