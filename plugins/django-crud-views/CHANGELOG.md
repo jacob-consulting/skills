@@ -10,6 +10,10 @@ The plugin version is independent of the `django-crud-views` package it document
 
 ## [Unreleased]
 
+### Added
+- `SKILL.md` points to the `django-crud-views-extensions` skill for date/time pickers and type-ahead selects:
+  a routing row and a Common mistakes row.
+
 ## [0.18.0] — 2026-12-09
 
 ### Added
