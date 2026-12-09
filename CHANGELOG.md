@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- The `django-crud-views` plugin is now at 0.17.0 and describes package 1.0.0rc1, with new references for
+  buttons, bulk actions, manage pages and theming.
+
 ## [1.10.0] — 2026-12-02
 
 ### Changed
