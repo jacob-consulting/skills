@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- The `django-crud-views` plugin is now at `1.0.0-rc.1`: its version matches the django-crud-views package
+  from 1.0 on (package `1.0.0rc1`). Same content as 0.18.1.
+- Plugin and marketplace versions may carry a semver pre-release suffix (`X.Y.Z-rc.N`); `validate.py` accepts it
+  and `release.sh` orders versions by semver precedence. See `RELEASING.md`.
+
 ## [1.13.0] — 2026-12-09
 
 ### Changed
