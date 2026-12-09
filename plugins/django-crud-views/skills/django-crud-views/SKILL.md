@@ -45,6 +45,7 @@ strict mode), and guessing produces code that silently does nothing or fails `ma
 | A system check fired (`viewset.E255`, `crud_views.W357`, …) | [system-checks.md](references/system-checks.md) |
 | Every ViewSet / view attribute, mixins, columns, stable import paths | [api-reference.md](references/api-reference.md) |
 | Upgrading (0.29/0.30 → 1.0), or a project on an older version | [migration.md](references/migration.md) |
+| Date/time pickers, or a type-ahead / autocomplete select for a foreign key too large for a `<select>` (forms and filters) | not in core: package `django-crud-views-extensions` (`crud_views_widget_datetimepicker`, `crud_views_widget_typeahead`); use the **django-crud-views-extensions** skill (plugin of the same name in this marketplace) |
 
 After wiring views, run `python manage.py check`: most misconfigurations are reported there at startup.
 
@@ -280,6 +281,7 @@ Rows marked **1.0** are breaking changes or silent breaks of 1.0.0rc1; the full 
 | Formset rows never render | The parent form layout lacks `Formsets()` | forms-and-formsets.md |
 | **1.0** Formset rows suddenly show bordered cards with legends | `row_legend=False` on each `FormSet` level that should stay plain | forms-and-formsets.md |
 | **1.0** Startup fails `crud_views.E312` (was warning W320) | Add `empty_values={...}` on the `ConditionalGroup` for that field pair | forms-and-formsets.md |
+| Hand-rolled date picker or autocomplete endpoint, or a `ModelChoiceField` rendering thousands of users | Use `django-crud-views-extensions` (assets come through `{% cv_js %}`; the typeahead re-checks permission per request) | **django-crud-views-extensions** skill |
 | Widget dead in a row added with the formset add button | Initialize on `cv:formset:row-added` (since 0.29.4) inside `event.target` | forms-and-formsets.md |
 | Polymorphic list offers `"create"` | Use `cv_context_actions = ["create_select"]` | polymorphic.md |
 | Polymorphic create/update returns 404 | Every subtype the picker offers needs an entry in `polymorphic_forms` (or narrow `cv_polymorphic_include`) | polymorphic.md |
