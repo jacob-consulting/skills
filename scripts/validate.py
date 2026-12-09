@@ -21,7 +21,8 @@ except ModuleNotFoundError:
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 MARKETPLACE = REPO_ROOT / ".claude-plugin" / "marketplace.json"
-SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
+# X.Y.Z, optionally with a semver pre-release suffix (1.0.0-rc.1). No build metadata.
+SEMVER = re.compile(r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$")
 MAX_DESCRIPTION = 1024
 
 errors: list[str] = []
@@ -101,7 +102,7 @@ def check_plugin(directory: Path):
         if not isinstance(version, str):
             error(manifest_path, f"version {version!r} is not a string")
         elif not SEMVER.match(version):
-            error(manifest_path, f"version {version!r} is not semver (X.Y.Z)")
+            error(manifest_path, f"version {version!r} is not semver (X.Y.Z or X.Y.Z-pre.N)")
         else:
             check_changelog(directory / "CHANGELOG.md", version)
     for skill in sorted(directory.glob("skills/*/SKILL.md")):
@@ -121,7 +122,7 @@ def main() -> int:
         elif not isinstance(version, str):
             error(MARKETPLACE, f"metadata.version {version!r} is not a string")
         elif not SEMVER.match(version):
-            error(MARKETPLACE, f"metadata.version {version!r} is not semver (X.Y.Z)")
+            error(MARKETPLACE, f"metadata.version {version!r} is not semver (X.Y.Z or X.Y.Z-pre.N)")
         else:
             check_changelog(REPO_ROOT / "CHANGELOG.md", version)
 

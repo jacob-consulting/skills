@@ -12,12 +12,29 @@ usage() {
 usage: scripts/release.sh <target> <version> [--dry-run]
 
   target    a plugin name (e.g. django-crud-views), or the literal "marketplace"
-  version   the new version, as semver (X.Y.Z)
+  version   the new version, as semver: X.Y.Z, or X.Y.Z-<pre-release> such as 1.0.0-rc.1
   --dry-run apply every change, show the diff, then revert without committing
 EOF
 }
 
 die() { echo "release: $*" >&2; exit 1; }
+
+# semver_gt A B: true when A has higher semver precedence than B (semver.org section 11).
+semver_gt() {
+    python3 - "$1" "$2" <<'PY'
+import sys
+
+def key(v):
+    core, _, pre = v.partition("-")
+    nums = tuple(int(x) for x in core.split("."))
+    if not pre:
+        return (nums, 1, ())
+    ids = tuple((0, int(p), "") if p.isdigit() else (1, 0, p) for p in pre.split("."))
+    return (nums, 0, ids)
+
+sys.exit(0 if key(sys.argv[1]) > key(sys.argv[2]) else 1)
+PY
+}
 
 TARGET="${1:-}"
 VERSION="${2:-}"
@@ -51,7 +68,8 @@ fi
 
 # ---- preflight -------------------------------------------------------------
 
-[[ "$VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || die "version '${VERSION}' is not semver (X.Y.Z)"
+[[ "$VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$ ]] \
+    || die "version '${VERSION}' is not semver (X.Y.Z or X.Y.Z-<pre-release>, e.g. 1.0.0-rc.1)"
 
 [[ -z "$(git status --porcelain)" ]] || die "working tree is not clean; commit or stash first"
 
@@ -64,7 +82,8 @@ CURRENT="$(jq -r "${VERSION_PATH}" "$MANIFEST")"
 if [[ "$CURRENT" == "$VERSION" ]]; then
     die "${TARGET} is already at ${VERSION}"
 fi
-if [[ "$(printf '%s\n%s\n' "$CURRENT" "$VERSION" | sort -V | tail -n1)" != "$VERSION" ]]; then
+# Semver precedence, not `sort -V`: a pre-release sorts below its release (1.0.0-rc.1 < 1.0.0).
+if ! semver_gt "$VERSION" "$CURRENT"; then
     die "${VERSION} is not greater than the current version ${CURRENT}"
 fi
 

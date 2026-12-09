@@ -5,10 +5,18 @@ All notable changes to the `django-crud-views` plugin are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-The plugin version is independent of the `django-crud-views` package it documents; per-feature
-`Available since X.Y.Z` markers in the skill track the package's release history.
+Up to 0.18.1 the plugin version was independent of the package. From 1.0 on it **matches the
+`django-crud-views` package version** in semver spelling: plugin `1.0.0-rc.1` documents package `1.0.0rc1`,
+plugin `1.0.0` documents package `1.0.0`. Per-feature `Available since X.Y.Z` markers in the skill track the
+package's release history.
 
 ## [Unreleased]
+
+## [1.0.0-rc.1] — 2026-12-09
+
+### Changed
+- The plugin version now matches the package version: this release, `1.0.0-rc.1`, documents package
+  `1.0.0rc1`. The skill content is the same as 0.18.1, which already described 1.0.0rc1.
 
 ## [0.18.1] — 2026-12-09
 
@@ -334,3 +342,4 @@ Initial published release — the `django-crud-views` skill packaged as a Claude
 [0.17.0]: https://github.com/jacob-consulting/skills/releases/tag/django-crud-views--v0.17.0
 [0.18.0]: https://github.com/jacob-consulting/skills/releases/tag/django-crud-views--v0.18.0
 [0.18.1]: https://github.com/jacob-consulting/skills/releases/tag/django-crud-views--v0.18.1
+[1.0.0-rc.1]: https://github.com/jacob-consulting/skills/releases/tag/django-crud-views--v1.0.0-rc.1
