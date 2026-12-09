@@ -10,6 +10,8 @@ The plugin version is independent of the `django-crud-views` package it document
 
 ## [Unreleased]
 
+## [0.17.0] — 2026-12-09
+
 ### Added
 - The skill now describes package 1.0.0rc1 (Django 6.1 support, raised dependency floors). New references:
   `buttons.md` (variants, `CRUD_VIEWS_BUTTON_CLASSES`, label modes, form buttons `Submit`/`Button`/`Reset`, cancel
@@ -309,3 +311,4 @@ Initial published release — the `django-crud-views` skill packaged as a Claude
 [0.15.2]: https://github.com/jacob-consulting/skills/releases/tag/django-crud-views--v0.15.2
 [0.15.3]: https://github.com/jacob-consulting/skills/releases/tag/django-crud-views--v0.15.3
 [0.16.0]: https://github.com/jacob-consulting/skills/releases/tag/django-crud-views--v0.16.0
+[0.17.0]: https://github.com/jacob-consulting/skills/releases/tag/django-crud-views--v0.17.0
