@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.12.0] — 2026-12-09
+
 ### Changed
 - The `django-crud-views` plugin is now at 0.18.0, which also covers the Tabler and CoreUI themes
   (`django-crud-views-tabler`, `django-crud-views-coreui`): using them, and the patterns for building a theme.
@@ -115,3 +117,4 @@ First versioned release of the marketplace itself.
 [1.9.0]: https://github.com/jacob-consulting/skills/releases/tag/marketplace--v1.9.0
 [1.10.0]: https://github.com/jacob-consulting/skills/releases/tag/marketplace--v1.10.0
 [1.11.0]: https://github.com/jacob-consulting/skills/releases/tag/marketplace--v1.11.0
+[1.12.0]: https://github.com/jacob-consulting/skills/releases/tag/marketplace--v1.12.0
