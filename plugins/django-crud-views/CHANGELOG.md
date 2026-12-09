@@ -10,6 +10,36 @@ The plugin version is independent of the `django-crud-views` package it document
 
 ## [Unreleased]
 
+### Added
+- The skill now describes package 1.0.0rc1 (Django 6.1 support, raised dependency floors). New references:
+  `buttons.md` (variants, `CRUD_VIEWS_BUTTON_CLASSES`, label modes, form buttons `Submit`/`Button`/`Reset`, cancel
+  links), `bulk-actions.md` (current-page bulk selection), `manage.md` (developer-only manage pages,
+  `cv_manage_group`, `cv_access`, `cv_manage_view`) and `theming.md` (theme hooks, CSS tokens, `cv.adapters` and JS
+  events, downstream themes).
+- Ancestor authorization for nested ViewSets (`AncestorPolicy`, `viewset.E268`), link access, delete previews
+  (`cv_get_delete_preview`, `crud_views.lib.deletion`), compact formsets, choice- and queryset-driven conditional
+  fields, workflow business validation and `run_transition`, Resource manage pages, the base-template / layout
+  contract (`crud_views.W111`), `{% cv_messages %}` / `{% cv_alert %}`, headings, ViewSet Navigation and experimental
+  navigation.
+- A 1.0.0rc1 upgrade section in `migration.md` covering every breaking change and silent break, an index of all
+  stable system check IDs, and the public / provisional / experimental import tiers in `api-reference.md`.
+
+### Changed
+- Every reference file was brought up to 1.0.0rc1. Removed or renamed API is now taught the 1.0 way: modal size
+  tokens, `CardAction(label_mode=...)`, `OrderedDownViewPermissionRequired`, `cv_get_context(..., *, location=None)`,
+  manage access by group membership, no django-bootstrap5.
+- `SKILL.md`: new routing rows, an ancestor-authorization summary and a Common mistakes table marking 1.0 breaks.
+  The description names the new areas (908 characters).
+- Install lines use `pip install --pre` (uv: `--prerelease=allow`): 1.0.0rc1 is a pre-release, and a plain install
+  gets 0.30.0.
+
+### Fixed
+- `guardian.md`: the inherited-child-access recipe (`GuardianParentPermissionMixin` + core view) fails
+  `crud_views_guardian.E001` on 1.0; replaced with plain nested views behind the ancestor check.
+- `detail-views.md`: the `LinkConfig(kwargs=...)` example used a path (`"owner.pk"`) where an attribute name is
+  required; dropped a non-existent `INSTALLED_APPS` ordering requirement.
+- Modals: core `DetailView` was listed as modal-capable; only `ObjectDetailView` is.
+
 ## [0.16.0] — 2026-10-19
 
 ### Added

@@ -6,7 +6,13 @@ trees, results from an external API — and still get the same chrome: list and
 detail pages, breadcrumbs, sibling-aware action buttons, and permission
 checking.
 
-Available since django-crud-views 0.12.0.
+Available since django-crud-views 0.12.0. Since 1.0.0rc1 Resource ViewSets also get the automatic
+developer-only manage page and work with `cv_manage_view` / `cv_access` (see [Manage diagnostics](#manage-diagnostics)).
+
+Contents: [What and why](#what-and-why) · [Defining a Resource](#defining-a-resource) ·
+[Primary keys](#primary-keys-for-path-like-data) · [Permissions](#permissions) · [Views](#views) ·
+[Nesting](#nesting) · [Manage diagnostics](#manage-diagnostics) · [Limitations](#limitations) ·
+[Migrating from 0.30](#migrating-from-030)
 
 ## What and why
 
@@ -297,8 +303,7 @@ required before the `POST` is accepted):
 
 ```python
 from crud_views.lib.crispy import CrispyDeleteForm, CrispyViewMixin
-from crud_views.lib.views import MessageMixin
-from crud_views.lib.views.form import CustomFormViewPermissionRequired
+from crud_views.lib.views import CustomFormViewPermissionRequired, MessageMixin
 
 
 class S3FileDeleteView(ResourceViewMixin, CrispyViewMixin, MessageMixin, CustomFormViewPermissionRequired):
@@ -330,6 +335,10 @@ button renders with its tooltip label only.
 
 On success, the view redirects to `cv_success_key` (default `"list"`) — never
 back to the just-deleted object's detail page.
+
+`CustomFormView`, `CustomFormNoObjectView` and their `*PermissionRequired` variants are exported from
+`crud_views.lib.views` (since 1.0.0rc1); the old `crud_views.lib.views.form` path still works.
+`ResourceViewMixin` sets `cv_atomic = False` (there is no database write to wrap).
 
 ### Form-less action
 
@@ -407,7 +416,30 @@ ancestor pks arrive in `url_kwargs`.
 
 Declaring `ParentViewSet(name=...)` that points at a Resource ViewSet fails a
 startup system check (**E261**) — "Resources can only be leaves in the
-nesting hierarchy."
+nesting hierarchy." URL construction and requests refuse such a chain with
+`ImproperlyConfigured` as well.
+
+### Ancestor authorization of a Resource leaf
+
+(since 1.0.0rc1) A nested Resource request is authorized like any nested request: its ORM ancestors are
+resolved outermost first through their ViewSet querysets, relationships are validated and the ancestor gates
+(`AncestorPolicy`, see the nested-ViewSet reference) are checked — **before** `cv_get_items()`/`cv_get_item()`
+runs. A denied, anonymous or mismatched ancestry never reaches your loader. List and detail Resource views are
+Read endpoints (they need `view` on protected ancestors); a nested custom action/form view on a Resource needs
+its exact `actions` entry in the ancestor policy like any nested custom endpoint (`viewset.E268` otherwise).
+This protects plain (non-`PermissionRequired`) Resource views too.
+
+The framework does **not** decide which rows belong to the URL parent: there is no ORM relation, so membership
+is yours. Filter in `cv_get_items` by the parent pk in `url_kwargs`; a row the loader doesn't return is a 404
+from the default `cv_get_item()`. Ancestors load from the default database only; your loader's own data access
+is not checked.
+
+```python
+class PublisherFileListView(ResourceViewMixin, ListViewTableMixin, ListView):  # Read: needs Publisher view
+    cv_viewset = cv_publisher_file
+    table_class = PublisherFileTable
+    cv_list_actions = []  # no row actions (table Meta: exclude = ("actions",))
+```
 
 ## A note on pydantic warnings
 
@@ -428,17 +460,63 @@ with warnings.catch_warnings():
         pk: str
 ```
 
+## Manage diagnostics
+
+(since 1.0.0rc1, #372) Resource ViewSets automatically register the shared `ManageView` at `manage/` (URL name
+`viewset.get_router_name("manage")`), under the same settings and developer-group admission as model ViewSets
+— see [manage.md](manage.md). With `CRUD_VIEWS_MANAGE_VIEWS_ENABLED = "no"` the route is still registered but
+denies access, and the automatic manage action is suppressed. Nested Resource manage pages keep their model
+ancestors' authorization, including Guardian model ancestors.
+
+- Opening the built-in page never calls `cv_get_item()`/`cv_get_items()`. Custom checks, builders, templates or
+  manage overrides are project code and may perform I/O.
+- The ViewSet card labels the class **Resource** and shows `app_label`, `pk_field`, `pk_type` (source "Resource
+  metadata"). `app_label` is the Resource metadata namespace, distinct from the ViewSet's URL namespace `app`.
+- Presentation → Other shows `resource_permissions` (omitted vs explicit `None` vs `{}` vs populated).
+- Permission columns come **only** from `resource_permissions`; badge **resource** (class key
+  `manage:badge-resource`, default `badge bg-info text-dark`) means an explicitly mapped global Django permission,
+  never a per-item grant. An empty mapping shows "No Resource permissions declared" — not public access.
+- To customize the page, pass `manage_view_class="myapp.manage.ProjectManageView"` (a `ManageView` subclass)
+  when **constructing** the ViewSet. Do not register a second view with `cv_key = "manage"`.
+
+`cv_manage_view <name>` inspects a Resource statically (no loaders, no service connection). The opt-in manage
+Access check and `cv_access` *do* run the real loaders with the traced user after ancestor checks: missing items
+report `not_found`, lists report a row count (`total=null`), no object content is recorded, the action/form
+handler never runs, and only the default-database transaction is rolled back — external reads and side effects
+of your loader are not undone.
+
 ## Limitations
 
 | Limitation | Why | Escape hatch |
 |---|---|---|
-| No create/update views | writes ⇒ the data has a home ⇒ model it as a real (possibly unmanaged) model | `CustomFormNoObjectView` + a dev hook for odd one-off cases |
+| No create/update/delete views (`CreateView`/`UpdateView`/`DeleteView` subclasses fail **E262**) | writes ⇒ the data has a home ⇒ model it as a real (possibly unmanaged) model | `CustomFormView` delete-with-confirm (above); `CustomFormNoObjectView` + a dev hook for odd one-off cases |
 | No django-filter integration | `FilterSet` is welded to querysets | filter inside `cv_get_items` (the `request` is available there); an in-memory filter helper is a possible future addition |
 | Pagination is in-memory only, no continuation tokens | not the right tool for very large listings | materialize the list yourself; Django's `Paginator` works fine on lists |
 | Resources are leaves — cannot be a nesting parent | parent-object resolution and FK-based child filtering assume an ORM-queryable parent | none in v1; register flat Resource ViewSets, or encode a path into the pk (§ [Primary keys](#primary-keys-for-path-like-data)) |
-| No `ManageView` | model/session tooling, doesn't apply | — |
 | No django-guardian / workflow / polymorphic integration | all three are deeply ORM-bound | `GuardianViewSet` rejects a Resource model with a pydantic `ValidationError` at construction time; workflow and polymorphic simply have no Resource equivalent |
 | Ordering/card mixins that call queryset methods (e.g. the ordered card-list mixin's `order_by`) | Resources are plain lists, not querysets | sort inside `cv_get_items` instead |
+
+## Migrating from 0.30
+
+**Resource manage registration (#372).** Automatic registration now owns `cv_key="manage"` on Resource
+ViewSets. A Resource ViewSet that registered its own later view with `cv_key = "manage"` now hits the existing
+duplicate-key error at registration. Remove that registration; to customize, define a `ManageView` subclass
+(without `cv_viewset`) and select it before construction:
+
+```python
+from crud_views.lib.viewset import ViewSet
+from myapp.resources import ProjectResource
+
+cv_resource = ViewSet(
+    model=ProjectResource,
+    name="projectresource",
+    manage_view_class="myapp.manage.ProjectManageView",  # class ProjectManageView(ManageView) in myapp/manage.py
+)
+```
+
+Keep the inherited developer and ancestor gates in the subclass. Use a separate, non-reserved key for an
+unrelated custom endpoint; no shim preserves a second `manage` registration. Resource manage routes/actions now
+follow the same settings as model ViewSets.
 
 ---
 
