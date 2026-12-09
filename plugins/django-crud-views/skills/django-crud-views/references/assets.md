@@ -1,5 +1,11 @@
 # Static assets, CSP, SRI and django-pipeline
 
+`{% cv_css %}` / `{% cv_js %}`, the core script and stylesheet list and its required order, hand-listed static files,
+`register_assets()` / `Asset`, CSP nonces, SRI, vendoring, django-pipeline bundling with `cv_sources()`, the
+object-detail bundle and the opt-in experimental navigation assets. What each script needs at runtime
+(`cv.adapters`, namespaces, JS registration) is theme material: see [theming.md](theming.md). Where the tags go in
+the base template: [templates-and-navigation.md](templates-and-navigation.md#base-template).
+
 ## Static assets, CSP, and SRI
 
 *Available since 0.18.0.*
@@ -16,14 +22,29 @@ bundle render:
 {% cv_js %}
 ```
 
-Core scripts: `viewset.js`, `formset.js`, `list.filter.js`, `modal.js`, `toggle.js` and — since
-0.23.0 — `tooltip.js` (initialises the package's own `[data-cv-tooltip]` triggers; call
-`cv.initTooltips(root)` after injecting such markup yourself).
+Core scripts, rendered in this order: `adapters.js` (**first**, since 1.0.0rc1), `viewset.js`, `formset.js`,
+`list.filter.js`, `modal.js`, `toggle.js`, `tooltip.js` (since 0.23.0; call `cv.initTooltips(root)` after injecting
+`[data-cv-tooltip]` markup yourself), `manage.js`, `bulk.js`, all under `crud_views/js/`. Core CSS under
+`crud_views/css/`: `property.css`, `table.css`, `formset.css`, `icons.css` (`.cv-icon-fw`, since 0.30.0),
+`manage.css`. Core JS uses the DOM API, not jQuery; jQuery is only needed on pages with formsets and by
+jQuery-based extensions (load it yourself, anywhere before `DOMContentLoaded`; the registry doesn't manage it).
 
 The package emits **no inline `<script>` or `<style>` anywhere**, so it needs no
 `'unsafe-inline'`. `{% cv_config %}` (the modal shell) is markup only — a hidden `<div>`
 carrying `data-` attributes plus an empty modal container — so it needs no nonce. Modal
 content is fetched from the view's own URL, so `connect-src 'self'` suffices.
+
+### Hand-listed static files (1.0 silent break)
+
+If you list crud_views' files by hand instead of `{% cv_css %}`/`{% cv_js %}` or `cv_sources()`:
+
+- add `crud_views/js/adapters.js` **before every other crud_views script**. Without it modals, the filter toggle,
+  tooltips and alert dismissal silently stop working (with `viewset.js` but no `adapters.js`, each alert close click
+  throws `TypeError`).
+- add `crud_views/css/icons.css` (menu icon width).
+- list extension files after core, e.g. `crud_views_object_detail/js/tabs.js` after `adapters.js`.
+
+Prefer the tags or `cv_sources()`: they pick up new core files automatically.
 
 ### Contributing your own JS/CSS
 
@@ -47,7 +68,9 @@ class MyAppConfig(AppConfig):
 ```
 
 Entries are static paths, external URLs (`http://`, `https://`, `//` — rendered verbatim),
-or `Asset` instances. Plain strings are normalized to `Asset` internally.
+or `Asset` instances. Plain strings are normalized to `Asset` internally. The key `crud_views` is reserved for core.
+Stable API: `crud_views.lib.assets` (`Asset`, `register_assets`), `crud_views.lib.vendor` (`vendor`, `VendorSpec`,
+`check_vendored`), `crud_views.lib.pipeline` (`cv_sources`).
 
 ### Subresource Integrity for CDN assets
 
@@ -110,3 +133,54 @@ PIPELINE = {
   bundled → double load), W343 (unknown key), W344 (js/css mismatch), W345 (bundle mixes CDN and local).
   Hand-written `source_filenames` strings count as coverage too; globs match per path segment like
   pipeline's own (`*` does not cross `/`).
+
+### Listing assets: `cv_assets`
+
+`python manage.py cv_assets` lists every asset with its delivery: `tag`, `tag (CDN)`, `pipeline:<package>`, `none`
+(delivered by nothing) or `none (emit=False)`. Options: `--external` (only CDN entries, the list to vendor),
+`--kind js|css`, `--format table|json` (JSON also gives CDN hosts for a CSP allowlist).
+
+## Object-detail bundle and filtered asset lists
+
+`crud_views_object_detail` registers the bundle key **`crud_views_object_detail`** (stable key) containing
+`crud_views_object_detail/js/tabs.js` (path provisional), which initializes object-detail tabs (since 1.0.0rc1).
+`{% cv_js %}` and default `cv_sources("js")` (`keys=None`) include it. **Silent break:** an explicit core-only filter
+`keys=["crud_views"]` now omits the tabs script; name both keys:
+
+```python
+from crud_views.lib.pipeline import cv_sources
+
+PIPELINE["JAVASCRIPT"]["main"]["source_filenames"] = cv_sources("js", keys=["crud_views", "crud_views_object_detail"])
+```
+
+Keep it lazy; don't also add a direct `<script>` for a bundled file. Ordering: core `adapters.js` must load before
+`tabs.js`, and any custom adapter/namespace wiring and the UI library (its `Tab` component) must be ready before the
+extension script runs (on an already-ready document it initializes immediately; no retry). After late library
+loading or inserting markup, call `cv.initObjectDetailTabs(root)`. Modal content is (re)initialized automatically.
+Theme wiring details: [theming.md](theming.md).
+
+## Vendoring third-party files
+
+For extension apps offering a "download the pinned version" command:
+
+```python
+from crud_views.lib.vendor import VendorSpec, vendor, check_vendored
+
+spec = VendorSpec(key="myextension", version="1.2.3",
+                  base_url="https://cdn.jsdelivr.net/npm/some-pkg@{version}/dist/",
+                  files=("plugin.js", "plugin.css"), target=vendor_dir / "myextension" / "1.2.3")
+vendor(spec)          # downloads files + writes a version stamp
+check_vendored(spec)  # check messages: crud_views.W330 missing, crud_views.W331 version mismatch
+```
+
+`check_vendored()` is not run automatically; the extension wires it into its own system checks. The target must be a
+project directory on `STATICFILES_DIRS`, never inside an installed package.
+
+## Experimental navigation assets (opt-in)
+
+The **experimental** `crud_views_experimental` app's `crud_views_experimental/navigation/navigation.css` and
+`crud_views_experimental/navigation/tree.js` are **not** emitted by `{% cv_css %}`/`{% cv_js %}`. Include them
+explicitly on pages that render experimental navigation (CSS in the head, `tree.js` after `{% cv_js %}`). Before 1.0
+they lived under `crud_views/experimental/navigation/`; that path is gone with no alias. See
+[templates-and-navigation.md](templates-and-navigation.md#experimental-navigation-opt-in).
+
