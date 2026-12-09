@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.11.0] — 2026-12-09
+
 ### Changed
 - The `django-crud-views` plugin is now at 0.17.0 and describes package 1.0.0rc1, with new references for
   buttons, bulk actions, manage pages and theming.
@@ -108,3 +110,4 @@ First versioned release of the marketplace itself.
 [1.8.0]: https://github.com/jacob-consulting/skills/releases/tag/marketplace--v1.8.0
 [1.9.0]: https://github.com/jacob-consulting/skills/releases/tag/marketplace--v1.9.0
 [1.10.0]: https://github.com/jacob-consulting/skills/releases/tag/marketplace--v1.10.0
+[1.11.0]: https://github.com/jacob-consulting/skills/releases/tag/marketplace--v1.11.0
