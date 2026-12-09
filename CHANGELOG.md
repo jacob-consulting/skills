@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- The `django-crud-views` plugin is now at 0.18.0, which also covers the Tabler and CoreUI themes
+  (`django-crud-views-tabler`, `django-crud-views-coreui`): using them, and the patterns for building a theme.
+
 ## [1.11.0] — 2026-12-09
 
 ### Changed
