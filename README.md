@@ -64,11 +64,32 @@ plugins/
 
 ## Local development
 
-To edit a skill and see changes live without reinstalling, symlink it into your skills directory:
+To edit the skills and see changes live without reinstalling, symlink them from your checkout
+into the user-level skill directories. Run this from the repo root:
 
 ```bash
-ln -sfn "$(pwd)/plugins/django-crud-views/skills/django-crud-views" \
-        ~/.claude/skills/django-crud-views
+for s in django-crud-views django-crud-views-extensions gsd-cli; do
+  ln -sfn "$(pwd)/plugins/$s/skills/$s" ~/.claude/skills/$s   # Claude Code
+  ln -sfn "$(pwd)/plugins/$s/skills/$s" ~/.agents/skills/$s   # Codex and OpenCode
+done
 ```
 
-Restart Claude Code or start a new session to pick up changes.
+| Tool | Reads skills from |
+|---|---|
+| Claude Code | `~/.claude/skills/` |
+| Codex | `~/.agents/skills/` |
+| OpenCode | `~/.claude/skills/` and `~/.agents/skills/` (no extra link needed) |
+
+The links follow whatever is checked out, so switching branches changes what every tool loads.
+
+**Avoid duplicates.** If a plugin from this marketplace is also installed, the skill shows up twice.
+Remove or disable the plugin while you work from the links:
+
+- Claude Code: `claude plugin uninstall <plugin>@jacob-consulting`
+- Codex: set `enabled = false` under `[plugins."<plugin>@jacob-consulting"]` in `~/.codex/config.toml`
+
+**Check what is loaded.** Restart the tool or start a new session to pick up changes, then:
+
+- OpenCode: `opencode debug skill` lists every skill with the path it was loaded from.
+- Codex: ask a new session to list its skills, e.g.
+  `codex exec "List the names of every skill available to you, one per line."`
