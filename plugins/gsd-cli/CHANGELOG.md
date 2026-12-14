@@ -9,6 +9,8 @@ The plugin version is independent of the `gsd-cli` tool it works with.
 
 ## [Unreleased]
 
+## [0.9.0] — 2026-12-14
+
 ### Changed
 - Require gsd-cli 3.1.2 or later, whose `gsd-cli tui` also follows OpenCode 2.x reviewers.
 
@@ -68,3 +70,4 @@ The plugin version is independent of the `gsd-cli` tool it works with.
 [0.6.0]: https://github.com/jacob-consulting/skills/releases/tag/gsd-cli--v0.6.0
 [0.7.0]: https://github.com/jacob-consulting/skills/releases/tag/gsd-cli--v0.7.0
 [0.8.0]: https://github.com/jacob-consulting/skills/releases/tag/gsd-cli--v0.8.0
+[0.9.0]: https://github.com/jacob-consulting/skills/releases/tag/gsd-cli--v0.9.0
