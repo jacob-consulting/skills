@@ -9,6 +9,9 @@ The plugin version is independent of the `gsd-cli` tool it works with.
 
 ## [Unreleased]
 
+### Changed
+- Require gsd-cli 3.1.1 or later, whose starter policy requires GSD 1.25.0 or later.
+
 ## [0.7.0] — 2026-12-02
 
 ### Changed
