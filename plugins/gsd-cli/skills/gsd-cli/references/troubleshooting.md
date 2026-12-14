@@ -8,9 +8,9 @@ recognise them). None of the fixes below is run by this skill unless it is a rea
 
 | Signal | Cause | Do |
 |---|---|---|
-| `gsd-cli` not found on PATH (the `gsd-cli --version` probe fails because the command is missing) | gsd-cli is not installed | Tell the user to install gsd-cli 3.1.0 or later, then stop |
-| The probe fails with a usage error (`No such option '--version'`) or reports a version below 3.1.0 | Installed gsd-cli is older than the skill requires | Tell the user to upgrade gsd-cli to 3.1.0 or later, then stop. Do not parse text output instead |
-| The probe prints `gsd-cli unknown` | gsd-cli runs from a source tree without an installed package, so its version cannot be checked | Tell the user to install gsd-cli 3.1.0 or later as a package, then stop |
+| `gsd-cli` not found on PATH (the `gsd-cli --version` probe fails because the command is missing) | gsd-cli is not installed | Tell the user to install gsd-cli 3.1.1 or later, then stop |
+| The probe fails with a usage error (`No such option '--version'`) or reports a version below 3.1.1 | Installed gsd-cli is older than the skill requires | Tell the user to upgrade gsd-cli to 3.1.1 or later, then stop. Do not parse text output instead |
+| The probe prints `gsd-cli unknown` | gsd-cli runs from a source tree without an installed package, so its version cannot be checked | Tell the user to install gsd-cli 3.1.1 or later as a package, then stop |
 
 ## By error.kind
 
@@ -26,7 +26,7 @@ recognise them). None of the fixes below is run by this skill unless it is a rea
 | `config`: unsafe path | `Refusing symlink: <path>` for a config file that is a symlink | Tell the user; do not follow or replace it |
 | `config`: value not representable | `Cannot represent the result as JSON`: a working-config or session-log value the schema cannot hold | Report it; the text command may still show it |
 | `policy` | `gsd-cli.config.json` is invalid; the message starts with the offending path | Show the message, fix that path (see policy-editing.md), rerun `gsd-cli policy --json`; or offer to revert the edit |
-| `version` | A GSD version or `gsd.min_version` could not be parsed (partial version, `v` prefix) | Fix `gsd.min_version` to a full SemVer such as `1.21.0`; for an installed version, the GSD installation is malformed: see `unverifiable` |
+| `version` | A GSD version or `gsd.min_version` could not be parsed (partial version, `v` prefix) | Fix `gsd.min_version` to a full SemVer such as `1.25.0`; for an installed version, the GSD installation is malformed: see `unverifiable` |
 | `os` | A file or process error (permissions, unreadable file) | Show the message; the user must fix access |
 | `requirements` | A `check` failed. `data.results` still lists every runtime | Branch on each result's `reason` below |
 | `incomplete` | A preview could not collect all resolver evidence. `data` can contain partial resolver evidence | Read `data.diagnostics`; see "Other signals" for Node. A `below_minimum` diagnostic (`required >= X`) means the installation is older than `gsd.min_version` |
