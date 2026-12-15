@@ -9,6 +9,8 @@ The plugin version is independent of the `gsd-cli` tool it works with.
 
 ## [Unreleased]
 
+## [0.10.0] — 2026-12-15
+
 ### Changed
 - Require gsd-cli 3.2.0 or later.
 
@@ -77,3 +79,4 @@ The plugin version is independent of the `gsd-cli` tool it works with.
 [0.7.0]: https://github.com/jacob-consulting/skills/releases/tag/gsd-cli--v0.7.0
 [0.8.0]: https://github.com/jacob-consulting/skills/releases/tag/gsd-cli--v0.8.0
 [0.9.0]: https://github.com/jacob-consulting/skills/releases/tag/gsd-cli--v0.9.0
+[0.10.0]: https://github.com/jacob-consulting/skills/releases/tag/gsd-cli--v0.10.0
