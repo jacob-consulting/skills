@@ -9,6 +9,8 @@ The plugin version is independent of the `gsd-cli` tool it works with.
 
 ## [Unreleased]
 
+## [0.12.0] — 2026-12-15
+
 ### Changed
 - Require gsd-cli 4.0.0 or later, which keeps all its project files in `.gsd-cli/`: the policy is `.gsd-cli/policy.json`, the tracked defaults `.gsd-cli/config.default.json`, the blueprint pages `.gsd-cli/docs/`, and the sync state, journal and lock `.gsd-cli/local/`. The skill now edits and names these paths.
 
@@ -95,3 +97,4 @@ The plugin version is independent of the `gsd-cli` tool it works with.
 [0.9.0]: https://github.com/jacob-consulting/skills/releases/tag/gsd-cli--v0.9.0
 [0.10.0]: https://github.com/jacob-consulting/skills/releases/tag/gsd-cli--v0.10.0
 [0.11.0]: https://github.com/jacob-consulting/skills/releases/tag/gsd-cli--v0.11.0
+[0.12.0]: https://github.com/jacob-consulting/skills/releases/tag/gsd-cli--v0.12.0
