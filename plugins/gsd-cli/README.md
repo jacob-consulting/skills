@@ -4,16 +4,16 @@ A Claude Code skill for [gsd-cli](https://github.com/alexander-jacob/gsd-cli-rep
 Codex with project-owned runtime blueprints. The skill works through gsd-cli's `--json` output, so it never
 parses text meant for a terminal. It lets Claude:
 
-- show and explain a project's settings and `gsd-cli.config.json`;
+- show and explain a project's settings and `.gsd-cli/policy.json`;
 - run the GSD version checks and triage a failure;
 - explain why an agent resolves to a given model and effort for a named blueprint;
 - preview project-local Claude agent definitions and explain their effort evidence;
 - answer questions about recent sessions, such as which model a session or subagent actually ran;
-- make guided, confirmed edits to `gsd-cli.config.json`, validated by gsd-cli itself.
+- make guided, confirmed edits to `.gsd-cli/policy.json`, validated by gsd-cli itself.
 
 ## Requirement
 
-gsd-cli 3.2.1 or later. Each release of this plugin requires the gsd-cli release it was published with, so the
+gsd-cli 4.0.0 or later. Each release of this plugin requires the gsd-cli release it was published with, so the
 skill always works against the current gsd-cli. The skill probes with
 `gsd-cli --version` and stops if the command fails or reports an older version, rather than parsing text from an
 older release.
