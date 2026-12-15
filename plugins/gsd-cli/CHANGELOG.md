@@ -9,6 +9,9 @@ The plugin version is independent of the `gsd-cli` tool it works with.
 
 ## [Unreleased]
 
+### Changed
+- Require gsd-cli 3.2.1 or later, whose `gsd-cli tui` gives working install advice when the `tui` extra is missing.
+
 ### Fixed
 - Tell users to add the `tui` extra from the gsd-cli release wheel; gsd-cli is not on PyPI, so `pipx install 'gsd-workflow-cli[tui]'` failed.
 

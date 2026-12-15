@@ -10,8 +10,8 @@ Use the selected runtime and blueprint for every routing question. Each runtime 
 
 ## Rules
 
-1. **Probe first.** Run `gsd-cli --version`. It must print `gsd-cli X.Y.Z` with a version of 3.2.0 or later. If the
-   command fails, prints `unknown` or an older version, say gsd-cli 3.2.0 or later is required and stop. Do not fall
+1. **Probe first.** Run `gsd-cli --version`. It must print `gsd-cli X.Y.Z` with a version of 3.2.1 or later. If the
+   command fails, prints `unknown` or an older version, say gsd-cli 3.2.1 or later is required and stop. Do not fall
    back to parsing text.
 2. **Read through JSON.** Use `--json` for status, policy, check, previews and sessions. The version and schema probes have their own output formats. Run `gsd-cli schema NAME` only when a field's meaning is unclear.
 3. **Never launch.** Do not run `gsd-cli RUNTIME BLUEPRINT` without `--config`.
