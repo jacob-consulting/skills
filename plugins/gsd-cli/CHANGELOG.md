@@ -9,6 +9,8 @@ The plugin version is independent of the `gsd-cli` tool it works with.
 
 ## [Unreleased]
 
+## [0.11.0] — 2026-12-15
+
 ### Changed
 - Require gsd-cli 3.2.1 or later, whose `gsd-cli tui` gives working install advice when the `tui` extra is missing.
 
@@ -86,3 +88,4 @@ The plugin version is independent of the `gsd-cli` tool it works with.
 [0.8.0]: https://github.com/jacob-consulting/skills/releases/tag/gsd-cli--v0.8.0
 [0.9.0]: https://github.com/jacob-consulting/skills/releases/tag/gsd-cli--v0.9.0
 [0.10.0]: https://github.com/jacob-consulting/skills/releases/tag/gsd-cli--v0.10.0
+[0.11.0]: https://github.com/jacob-consulting/skills/releases/tag/gsd-cli--v0.11.0
