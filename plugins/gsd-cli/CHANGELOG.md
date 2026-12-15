@@ -9,6 +9,12 @@ The plugin version is independent of the `gsd-cli` tool it works with.
 
 ## [Unreleased]
 
+### Changed
+- Require gsd-cli 3.2.0 or later.
+
+### Added
+- Check whether the committed blueprint pages in `.gsd-cli/` are current with `gsd-cli docs --check --json`; writing them stays with the user.
+
 ## [0.9.0] — 2026-12-14
 
 ### Changed
