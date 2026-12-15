@@ -8,9 +8,9 @@ recognise them). None of the fixes below is run by this skill unless it is a rea
 
 | Signal | Cause | Do |
 |---|---|---|
-| `gsd-cli` not found on PATH (the `gsd-cli --version` probe fails because the command is missing) | gsd-cli is not installed | Tell the user to install gsd-cli 3.1.2 or later, then stop |
-| The probe fails with a usage error (`No such option '--version'`) or reports a version below 3.1.2 | Installed gsd-cli is older than the skill requires | Tell the user to upgrade gsd-cli to 3.1.2 or later, then stop. Do not parse text output instead |
-| The probe prints `gsd-cli unknown` | gsd-cli runs from a source tree without an installed package, so its version cannot be checked | Tell the user to install gsd-cli 3.1.2 or later as a package, then stop |
+| `gsd-cli` not found on PATH (the `gsd-cli --version` probe fails because the command is missing) | gsd-cli is not installed | Tell the user to install gsd-cli 3.2.0 or later, then stop |
+| The probe fails with a usage error (`No such option '--version'`) or reports a version below 3.2.0 | Installed gsd-cli is older than the skill requires | Tell the user to upgrade gsd-cli to 3.2.0 or later, then stop. Do not parse text output instead |
+| The probe prints `gsd-cli unknown` | gsd-cli runs from a source tree without an installed package, so its version cannot be checked | Tell the user to install gsd-cli 3.2.0 or later as a package, then stop |
 
 ## By error.kind
 
@@ -28,7 +28,7 @@ recognise them). None of the fixes below is run by this skill unless it is a rea
 | `policy` | `gsd-cli.config.json` is invalid; the message starts with the offending path | Show the message, fix that path (see policy-editing.md), rerun `gsd-cli policy --json`; or offer to revert the edit |
 | `version` | A GSD version or `gsd.min_version` could not be parsed (partial version, `v` prefix) | Fix `gsd.min_version` to a full SemVer such as `1.25.0`; for an installed version, the GSD installation is malformed: see `unverifiable` |
 | `os` | A file or process error (permissions, unreadable file) | Show the message; the user must fix access |
-| `requirements` | A `check` failed. `data.results` still lists every runtime | Branch on each result's `reason` below |
+| `requirements` | A `check` failed (`data.results` still lists every runtime), or `docs --check` found stale pages (`data.files` lists every page) | For `check`, branch on each result's `reason` below; for `docs`, see "By docs reason" |
 | `incomplete` | A preview could not collect all resolver evidence. `data` can contain partial resolver evidence | Read `data.diagnostics`; see "Other signals" for Node. A `below_minimum` diagnostic (`required >= X`) means the installation is older than `gsd.min_version` |
 
 ## By check reason
@@ -40,6 +40,19 @@ recognise them). None of the fixes below is run by this skill unless it is a rea
 | `unverifiable` | `VERSION` unreadable or malformed, or the bundle is incomplete | The installation is missing or broken: repair or reinstall GSD at `directory`. A broken project-local (`.claude/gsd-core`, `.codex/gsd-core`) or overridden (`CLAUDE_CONFIG_DIR`, `CODEX_HOME`) installation blocks and is never bypassed: gsd-cli does not fall back to the global one. If the user did not intend a local or overridden install, they should remove or fix it |
 
 Each runtime is checked on its own; one runtime failing does not mean the other is unusable.
+
+## By docs reason
+
+| `reason` | Cause | Do |
+|---|---|---|
+| `ok` | The committed `.gsd-cli/` pages match the policy, the tracked defaults and the installed GSD | Nothing |
+| `drift` | The policy or `.planning/config.default.json` changed, or a blueprint was added or removed, since the pages were written | Give the user `gsd-cli docs` to run, then commit `.gsd-cli/` |
+| `gsd_version_mismatch` | The pages were generated with another GSD version than the one installed (`recorded_gsd_versions` versus `gsd_versions`) | Tell the user; whoever has the team's GSD version runs `gsd-cli docs` and commits, or the user updates GSD first |
+
+`docs` also fails without `data`: an unmarked file at a page's path (for example a hand-written `.gsd-cli/README.md`)
+is kind `config` naming the file, to be moved away or deleted by the user; a GSD older than 1.25.0, a missing one or
+an unreadable `VERSION` is kind `version`; a failing GSD registry reader (Node missing or the installation broken) is
+kind `config`.
 
 ## Finding codes
 

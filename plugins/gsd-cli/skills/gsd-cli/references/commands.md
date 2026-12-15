@@ -1,6 +1,6 @@
 # gsd-cli JSON commands
 
-Reference for the five JSON commands plus `schema`. Every command prints the envelope described in SKILL.md
+Reference for the six JSON commands plus `schema`. Every command prints the envelope described in SKILL.md
 (`schema_version`, `command`, `ok`, `data`, `error`); the tables below cover only `data`. Fields may be added within
 `schema_version` 2, so ignore keys you do not know. Run `gsd-cli schema NAME` when a field is unclear.
 
@@ -135,6 +135,32 @@ installed GSD would resolve, not proof that something is broken: log evidence ca
 For a matched launch, read `launch.blueprint`. Older launch records may identify the original
 selection with `workflow`, `level` or `profile`. If `launch` is null, report that the selection is unknown.
 
+## docs
+
+```
+gsd-cli docs --check --json
+```
+
+Answers: are the committed blueprint pages in `.gsd-cli/` (an index plus one page per blueprint, with a Mermaid
+diagram of the GSD workflow) current. Read-only. `--json` is accepted only with `--check`; `gsd-cli docs` without
+`--check` writes the pages, so give it to the user to run. Needs GSD 1.25.0 or later and Node for each runtime.
+
+| Field | Meaning |
+|---|---|
+| `project` | Absolute project root |
+| `files[]` | Every generated path under `.gsd-cli/`, in path order, with `path` and `action`: `create`, `update`, `remove` (a marked page whose blueprint left the policy) or `unchanged` |
+| `gsd_versions` | Installed GSD version per runtime that the pages would be generated from |
+| `recorded_gsd_versions` | GSD versions recorded in an existing page's marker; empty when no page exists yet |
+| `reason` | `ok`, `drift` (a page would be created, updated or removed) or `gsd_version_mismatch` (pages were generated with a different GSD version; wins over `drift`) |
+
+`drift` and `gsd_version_mismatch` give exit 1, `ok: false` and `error.kind` `requirements`, with `data` present. The
+pages are built from `gsd-cli.config.json`, `.planning/config.default.json` and the installed GSD, never from
+`.planning/config.json`, so editing the working config does not make them stale.
+
+Example. "Are our blueprint docs up to date?" If `reason` is `drift`, list the `files` whose `action` is not
+`unchanged` and give the user `gsd-cli docs` to run, then commit `.gsd-cli/`. If it is `gsd_version_mismatch`,
+compare `recorded_gsd_versions` with `gsd_versions`: someone generated the pages with another GSD release.
+
 ## schema
 
 ```
@@ -142,7 +168,7 @@ gsd-cli schema            # names, one per line
 gsd-cli schema NAME       # one JSON Schema, not enveloped
 ```
 
-Works outside a project. Names: `status`, `check`, `policy`, `preview`, `sessions`, `error` (the envelope when
+Works outside a project. Names: `status`, `check`, `policy`, `preview`, `sessions`, `docs`, `error` (the envelope when
 `command` is `null`) and `policy-file`. Each output schema describes the whole envelope for that command.
 `policy-file` describes `gsd-cli.config.json` itself: structure and allowed values only. `gsd-cli policy` stays the
 validator and also checks cross-references (reviewer names in each runtime roster). An unknown name is a
