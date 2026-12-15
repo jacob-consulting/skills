@@ -38,7 +38,7 @@ Check for envelope version 2 before interpreting these fields. Every `--json` ca
 | What a blueprint requests and which policy path supplied each field | `gsd-cli RUNTIME BLUEPRINT --config --json` |
 | What recent sessions actually ran, mismatches, which blueprint a session used | `gsd-cli sessions [claude\|codex] [--pick [N]] --json` |
 | Whether the committed blueprint pages in `.gsd-cli/` are current | `gsd-cli docs --check --json` (read-only). To write or refresh the pages, give the user `gsd-cli docs` to run; it writes `.gsd-cli/` |
-| Watch `/gsd-review` reviewers' findings as they arrive, or reread past review runs and reviewers' session logs | Give the user `gsd-cli tui [--phase PHASE]` to run: it is an interactive, read-only viewer with no `--json`, and needs the `tui` extra (`pipx install 'gsd-workflow-cli[tui]'`). Do not run it yourself |
+| Watch `/gsd-review` reviewers' findings as they arrive, or reread past review runs and reviewers' session logs | Give the user `gsd-cli tui [--phase PHASE]` to run: it is an interactive, read-only viewer with no `--json`, and needs the `tui` extra. gsd-cli is not on PyPI, so the extra comes from the release wheel of the probed version X.Y.Z: `pipx install --force 'gsd-workflow-cli[tui] @ https://github.com/alexander-jacob/gsd-cli-repo-bootstrap/releases/download/vX.Y.Z/gsd_workflow_cli-X.Y.Z-py3-none-any.whl'`. Do not run it yourself |
 
 Discover blueprint names in `data.policy.runtimes.<runtime>.blueprints` from `policy --json`.
 For example, preview `gsd-cli codex high --config --json` if that name exists. For the executor, select the row in
