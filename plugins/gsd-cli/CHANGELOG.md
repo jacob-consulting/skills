@@ -9,6 +9,12 @@ The plugin version is independent of the `gsd-cli` tool it works with.
 
 ## [Unreleased]
 
+### Changed
+- Require gsd-cli 4.0.0 or later, which keeps all its project files in `.gsd-cli/`: the policy is `.gsd-cli/policy.json`, the tracked defaults `.gsd-cli/config.default.json`, the blueprint pages `.gsd-cli/docs/`, and the sync state, journal and lock `.gsd-cli/local/`. The skill now edits and names these paths.
+
+### Added
+- Explain the 3.x-layout error and offer `gsd-cli init`, which migrates the project, only with the user's consent.
+
 ## [0.11.0] — 2026-12-15
 
 ### Changed
