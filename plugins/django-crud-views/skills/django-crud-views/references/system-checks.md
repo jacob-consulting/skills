@@ -35,8 +35,9 @@ Use these two APIs, stable since 1.0.0rc2, in order.
 
 1. Call `crud_views.checks.url_configuration_loaded() -> bool` with no arguments. Importing URLconfs can
    register new ViewSets and add views to existing ones. A missing `ROOT_URLCONF` or failed traversal,
-   including a failed import, returns `False`. The reference example reports `myproject.E002` and stops
-   to avoid a partial audit. A `True` result means Django could traverse the root and included patterns.
+   including a failed import, returns `False`. The reference example returns `myproject.E002` and stops
+   to avoid a partial audit. Django's own URL checks can raise the import error before `manage.py check`
+   displays `myproject.E002`. A `True` result means Django could traverse the root and included patterns.
    During a reentrant import, a module can expose an empty `urlpatterns` and register views later.
 2. Call the static method `crud_views.lib.viewset.ViewSet.registered() -> tuple["ViewSet", ...]`.
    It never loads URLs. It returns the original ViewSets, including subclasses, in registration order.
