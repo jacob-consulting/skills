@@ -5,6 +5,7 @@ explains the setting or attribute behind it. Run `python manage.py check` after 
 misconfigurations surface there rather than at request time.
 
 - [How IDs work](#how-ids-work)
+- [Writing a project check](#writing-a-project-check)
 - [ViewSet and view configuration (`viewset.*`)](#viewset-and-view-configuration-viewset)
 - [Core settings and integrations (`crud_views.*`)](#core-settings-and-integrations-crud_views)
 - [Optional apps](#optional-apps)
@@ -25,6 +26,27 @@ stability policy (message wording is not). Use the full ID in `SILENCED_SYSTEM_C
 Some misconfigurations raise at runtime instead of a check: removed `GuardianViewSet` keys and
 `CardAction(no_label=...)` raise a Pydantic `ValidationError`; invalid ancestor settings fail at startup with
 `ValidationError`; an old-signature `cv_get_context()` override raises `TypeError` on first render.
+
+## Writing a project check
+
+To find views missing a project access mixin, register a Django check in your app's `checks.py` with
+`@register()` from `django.core.checks`. Import the module in `AppConfig.ready()` and run `python manage.py check`.
+Use these two APIs, stable since 1.0.0rc2, in order.
+
+1. Call `crud_views.checks.url_configuration_loaded() -> bool` with no arguments. Importing URLconfs can
+   register new ViewSets and add views to existing ones. A missing `ROOT_URLCONF` or failed traversal,
+   including a failed import, returns `False`. The reference example reports `myproject.E002` and stops
+   to avoid a partial audit. A `True` result means Django could traverse the root and included patterns.
+   During a reentrant import, a module can expose an empty `urlpatterns` and register views later.
+2. Call the static method `crud_views.lib.viewset.ViewSet.registered() -> tuple["ViewSet", ...]`.
+   It never loads URLs. It returns the original ViewSets, including subclasses, in registration order.
+   Take a new snapshot to see additional ViewSets. Each member's `get_all_views()` mapping remains live.
+3. Inspect each class in `viewset.get_all_views().items()` with its key. The example skips subclasses of
+   `ProjectAccessMixin` and the `manage` key, then reports `myproject.E001` with the offending class as `obj`.
+   The stock manage view checks its own settings and group membership. Review the exemption if you replace it.
+
+Your project owns both `myproject` IDs, the mixin and its exemptions. A system check audits declarations.
+Enforce access on each request in the mixin, for example through `cv_check_request()`.
 
 ## ViewSet and view configuration (`viewset.*`)
 
@@ -149,6 +171,11 @@ Some misconfigurations raise at runtime instead of a check: removed `GuardianVie
 | `crud_views.E365` | `form:cancel-tag` not `"button"`, `"a"` or `None` | [buttons.md](buttons.md) |
 
 ## Optional apps
+
+Since 1.0.0rc2 Guardian composition and bulk each call `url_configuration_loaded()` before
+`ViewSet.registered()`. Composition can report `crud_views_guardian.E001` on its first call, and bulk can
+independently report `crud_views_guardian.W002` on its first call. Both still inspect registered views
+when discovery returns `False`.
 
 | ID | Meaning | Details |
 |---|---|---|

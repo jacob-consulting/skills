@@ -93,8 +93,20 @@ cv_author = ViewSet(
 | `manage_view_class` | Dotted path; global defaults `CRUD_VIEWS_MANAGE_VIEW_CLASS` / `CRUD_VIEWS_GUARDIAN_MANAGE_VIEW_CLASS`. See [manage.md](manage.md). |
 
 **Key members:** `cv_author.urlpatterns` — include in `urls.py` with `urlpatterns += cv_author.urlpatterns`;
-`ViewSet.get_viewset(name)`; `get_queryset(view)` (parent-filtered, ordered); `get_meta(context)`; `permissions` /
+`ViewSet.get_viewset(name)`, `ViewSet.registered()` (static, since 1.0.0rc2),
+`get_queryset(view)` (parent-filtered, ordered), `get_meta(context)`, `permissions` /
 `default_permissions` (permission-map keys → codenames); `has_view(key)`, `get_view_class(key)`.
+
+For [project checks](system-checks.md#writing-a-project-check), use these stable APIs in order (since 1.0.0rc2).
+
+1. `crud_views.checks.url_configuration_loaded() -> bool` takes no arguments. It traverses the root and included
+   URL patterns. On `False`, the project example reports `myproject.E002` and stops. Guardian composition
+   and bulk still check the views already registered.
+2. `crud_views.lib.viewset.ViewSet.registered() -> tuple["ViewSet", ...]` returns the original ViewSets, including
+   subclasses, in registration order without loading URLs. The tuple fixes membership. Each member's
+   `get_all_views()` mapping still shows views added later.
+
+These APIs help inspect declarations. Enforce access on each request in your project.
 
 `GuardianViewSet` (`crud_views_guardian.lib.viewset`) takes the same fields. It **no longer accepts
 `cv_guardian_accept_global_perms`** (raises `ValidationError`, since 1.0.0rc1): set
@@ -834,6 +846,7 @@ from crud_views.lib.viewset import (
     AncestorPolicy, AncestorPermissions,              # since 1.0.0rc1
 )
 from crud_views.lib.exceptions import ViewSetKeyFoundError, ViewSetNotFoundError
+from crud_views.checks import url_configuration_loaded  # since 1.0.0rc2
 
 # View base, buttons, card actions
 from crud_views.lib.view import (
