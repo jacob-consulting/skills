@@ -9,6 +9,9 @@ The plugin version is independent of the `gsd-cli` tool it works with.
 
 ## [Unreleased]
 
+### Changed
+- Link to gsd-cli at its new address, `jacob-consulting/gsd-cli`, including the release wheel for the `tui` extra.
+
 ## [0.12.0] — 2026-12-15
 
 ### Changed
