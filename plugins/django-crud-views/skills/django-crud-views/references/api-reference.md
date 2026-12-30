@@ -73,7 +73,8 @@ cv_author = ViewSet(
     verbose_name_plural=None,  # (since 1.0.0rc1) plural override; no automatic plural
     extends=None,           # base template for every view of this ViewSet (view cv_extends_template wins)
     manage_view_class=None, # dotted path of a ManageView subclass for this ViewSet's manage page
-    inaccessible_actions=None,     # "hide" | "disable"; None = CRUD_VIEWS_INACCESSIBLE_ACTIONS (since 0.28.0)
+    inaccessible_actions=None,     # "hide" | "disable"; None = CRUD_VIEWS_INACCESSIBLE_ACTIONS (since 0.28.0);
+                                   # or {"permission": mode, "state": mode}, both keys (since 1.0.0rc2)
     list_actions_inline=None,      # action menus (since 0.28.0): keys kept as buttons; None = setting
     context_actions_inline=None,
     card_actions_inline=None,
@@ -176,7 +177,7 @@ set their own (`cv_key`, `cv_path`, icons, templates).
 | `cv_context_actions_label_mode` | `None` | (since 1.0.0rc1) **Plural, dict**, set on the page showing the toolbar: "on my toolbar, key X looks like this". |
 | `cv_context_action_label_mode` | `None` | (since 1.0.0rc1) **Singular, str**, set on the view a button opens: "wherever a toolbar points at me, I look like this". Toolbar only, never rows. |
 | `cv_form_actions_label_mode` | `None` | (since 1.0.0rc1) `{form kind: mode}` for crispy form buttons owned by this view. Floor `"label"`. |
-| `cv_inaccessible_actions` | `None` | `"hide"` / `"disable"`; resolved on the action's **target** view (since 0.28.0). |
+| `cv_inaccessible_actions` | `None` | `"hide"` / `"disable"`; resolved on the action's **target** view (since 0.28.0). Or a dict `{"permission": mode, "state": mode}` with both keys, a mode for each refusal reason (since 1.0.0rc2). See [actions-and-buttons.md](actions-and-buttons.md). |
 | `cv_list_actions_inline` / `cv_context_actions_inline` | `None` | Action-menu inline keys; resolved on the **rendering** view (since 0.28.0). |
 
 Modes are exactly `"label"`, `"icon"` or `"both"`; anything else is `viewset.E210` (a non-dict map `viewset.E211`,
@@ -193,7 +194,8 @@ floor `"icon"`). Full rules: [buttons.md](buttons.md).
 | `cv_create_has_access` | classmethod | `(cls, user, rendering_view, parent_obj) -> bool` | parent permission | (since 1.0.0rc1, nested `GuardianCreateViewPermissionRequired` only) Permission hook for links to a nested Guardian create; there `cv_has_access` denies every argument. See [guardian.md](guardian.md). |
 | `cv_get_action_object` | method | `(self) -> Model \| None` | — | `get_object()` for object views, `cv_get_parent_object()` for child-create views, else `None`. |
 | `cv_get_requirement` | classmethod | `(cls) -> dict` | — | (since 1.0.0rc1) Describes the view's gate for manage diagnostics; override alongside a custom `has_permission`. |
-| `cv_get_inaccessible_actions` | classmethod | `(cls) -> str` | — | `"hide"` / `"disable"`: view → ViewSet → setting. |
+| `cv_get_inaccessible_actions` | classmethod | `(cls) -> str \| dict[str, str]` | — | The declared value, `"hide"` / `"disable"` or (since 1.0.0rc2) the declared mapping itself, not a copy; treat it as read-only. View → ViewSet → setting, the first layer that declares a value. |
+| `cv_get_inaccessible_action_mode` | classmethod | `(cls, reason: str) -> str` | — | (since 1.0.0rc2) `"hide"` or `"disable"` for the refusal reason `"permission"` or `"state"`, read from `cv_get_inaccessible_actions()`. Another reason raises `ValueError`; a declared value that is neither a mode nor a complete mapping raises `ImproperlyConfigured`. |
 | `cv_get_list_actions_inline` / `cv_get_context_actions_inline` / `cv_get_card_actions_inline` | classmethod | `(cls) -> list[str] \| None` | — | Inline keys: view → ViewSet → setting, first non-`None` (card getter on `CardListView`). |
 | `cv_get_list_action_group(obj)` / `cv_get_context_action_group(obj=None)` / `cv_get_card_action_group(obj)` | method | `-> ActionGroup` | — | Resolved actions split into `inline` / `menu`; all inline when no inline keys are set. |
 | `cv_get_list_actions_label_mode` / `cv_get_context_actions_label_mode` / `cv_get_form_actions_label_mode` | classmethod | `(cls) -> dict` | — | (since 1.0.0rc1) The selected map. |

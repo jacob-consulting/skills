@@ -70,7 +70,8 @@ CRUD_VIEWS_POLYMORPHIC_CREATE_CONTEXT_ACTIONS = ["home"]   # since 0.29.3; never
 CRUD_VIEWS_CONTEXT_BUTTON_TEMPLATE = "crud_views/tags/context_action.html"  # default template of context buttons
                                             # without their own template / template_code
 
-CRUD_VIEWS_INACCESSIBLE_ACTIONS = "hide"    # "hide" | "disable" (crud_views.E104) — see actions-and-buttons.md
+CRUD_VIEWS_INACCESSIBLE_ACTIONS = "hide"    # "hide" | "disable" | {"permission": mode, "state": mode} with both keys
+                                            # (mapping since 1.0.0rc2; crud_views.E104) — see actions-and-buttons.md
 CRUD_VIEWS_LIST_ACTIONS_INLINE = None       # keys kept as buttons, rest folds into a "⋯" menu;
 CRUD_VIEWS_CONTEXT_ACTIONS_INLINE = None    # None = no menu, [] = everything in the menu
 CRUD_VIEWS_CARD_ACTIONS_INLINE = None       # (crud_views.E105)
@@ -128,6 +129,8 @@ superusers must join too, and `DEBUG=True` alone never grants access.
 
 - Manage URLs stay registered in every mode (also `"no"`); denied manage actions are **hidden**, even where
   `CRUD_VIEWS_INACCESSIBLE_ACTIONS = "disable"`.
+- The manage page shows a mapping declared for `inaccessible_actions` (since 1.0.0rc2) as its dict, for example
+  `{'permission': 'hide', 'state': 'disable'}`, with one source label for the whole value.
 - Membership grants diagnostics only: no model/object permission and no bypass of nested ancestor checks (a nested
   manage page is a Read endpoint).
 - Create the group explicitly after migrating: `python manage.py migrate && python manage.py cv_manage_group`. The
