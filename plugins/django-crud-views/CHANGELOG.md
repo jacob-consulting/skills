@@ -21,6 +21,11 @@ package's release history.
   `crud_views.E104` and `viewset.E207` report. The `viewset.E207` row names the view attribute only, and the
   `check_link_access` section says that the built-in table link columns run the full check by default.
 
+### Fixed
+- Corrected the guidance on child links and manual placement tags (django-crud-views #506, package 1.0.0rc2).
+  `LinkChildColumn` checks access by default, including for Guardian collections. A refused action can show
+  a disabled button while `cv_context_url` returns `None`.
+
 ## [1.0.0-rc.1] — 2026-12-09
 
 ### Changed

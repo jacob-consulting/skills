@@ -296,19 +296,20 @@ top-level ViewSet rejects a nonempty `actions`.
 
 **Top-level** (no parent): model-level `add_<model>` is checked; object grants never stand in for it.
 
-**Nested**: the ancestor guard requires the Write pair (parent `change` by default) via the parent's provider; **no
-`add_<child>` check**, in any mode. The parent's `cv_action_enabled` still runs with the resolved parent (403 if
-`False`, also under `provider="none"`). A missing URL parent is 404.
+**Nested** creates use `GuardianCreateViewPermissionRequired` to check the Write pair (parent `change` by
+default) via the parent's provider. They require no model-level `add_<child>` permission. The create view calls
+`cv_action_enabled(user, parent)` with the resolved parent even under `provider="none"`. A state refusal
+returns 403 on the request. A missing URL parent returns 404.
 
-Nested child create views **must** use `GuardianCreateViewPermissionRequired`. Plain `CreateViewPermissionRequired`
-checks model-level `add_<model>` (which Guardian users rarely have): the button is always hidden and the page 403s.
+The core `CreateViewPermissionRequired` also requires the child's model-level `add_<model>` permission.
+Without it, the target's mode for `"permission"` hides or disables the create button. The user cannot open the form.
 
 ### `cv_create_has_access` decides nested create links
 
 Since 1.0.0rc1 every package control targeting a nested Guardian create — child context buttons, child card actions,
 navbar child items, create context actions/`key_target="create"` buttons on child object pages, create card actions,
 parent and sibling buttons, the list page's create button, the create page's own controls, Cancel, M2M child pages and
-`{% cv_context_has_permission "create" %}` — decides its own-permission step with
+the `view|cv_context_has_permission:"create"` filter — decides its own-permission step with
 `cv_create_has_access(user, rendering_view, parent_obj)` on the **create view class**. Order at every consumer:
 signed-in **active** actor (even under `provider="none"`; anonymous grants and inactive superusers never admit) →
 known higher ancestor gates → immediate parent gate → `cv_create_has_access` → `cv_action_enabled(user, parent)`
@@ -318,7 +319,8 @@ known higher ancestor gates → immediate parent gate → `cv_create_has_access`
   row/card actions of that ViewSet); otherwise `None`. Overrides must handle both and must not assume a list view.
 - `parent_obj` is the URL parent the request resolved — not the page object's FK, not `cv_get_parent_object()`. An
   override of `cv_get_parent_object()` on a child list no longer decides the create button. A view that did not run
-  the ancestor guard (custom/non-CRUD) has no resolved parent: the control is hidden.
+  the ancestor guard (custom/non-CRUD) has no resolved parent. A missing parent denies the link for
+  `"permission"` and skips state.
 - The default hook repeats the bounded **immediate-parent** check (parent provider + fallback, create's nearest Write
   key; `provider="none"` skips only the permission). A direct call checks actor + immediate parent only — no higher
   ancestors, no state. For a complete direct link decision use `check_link_access`
@@ -422,19 +424,24 @@ class BookDetailView(DetailView):                        # gate: Publisher view;
 
 ## Parent-to-child links and link limits
 
-`ChildContextButton` / child `CardAction` to a Guardian list/card collection check the **exact parent** used in the
-URL with that parent's provider/fallback and the collection's nearest Read key, then `cv_has_access(user, None)`, then
-`cv_action_enabled(user, parent)`. E.g. `AncestorPolicy(read=AncestorPermissions(nearest="change", higher="view"))` on
-Books hides/disables the Books button for a user with only Publisher `view`. Anonymous and inactive actors are denied
-for nested links. Denied actions follow the target's hide/disable mode ([actions-and-buttons.md](actions-and-buttons.md)).
+`ChildContextButton`, child `CardAction` and a checked `LinkChildColumn` (the default since 1.0.0rc2) use the
+**exact URL parent** for links to a Guardian list or card collection. Anonymous and inactive users are denied.
+The parent check uses the parent's provider and fallback with the collection's nearest Read key. For example,
+if Books declares `AncestorPolicy(read=AncestorPermissions(nearest="change", higher="view"))`, Publisher
+`view` alone fails the parent check.
+
+After the ancestor checks, the collection checks its own permission. By default,
+`cv_has_access_for_parent(user, parent_obj)` calls `cv_has_access(user, None)`. Only if permission passes
+does `cv_action_enabled(user, parent_obj)` run. The target can choose to hide or disable the control
+[by refusal reason](actions-and-buttons.md#hide-or-disable-inaccessible-actions-since-0280) (`"permission"` or `"state"`).
 
 - A **configuration error** in the parent check (required key missing from the parent's permission map, or auth
   records on a non-`default` database) raises `ImproperlyConfigured` **while the hosting page renders** the child
   action — not converted to a hidden control.
 - Generated breadcrumbs check non-active container/object destinations; a denied one keeps its label without a URL.
-- Not covered: direct `cv_has_access(user, child)` calls, `LinkChildColumn`, site menus, DataPanel/DataView and other
-  off-page callers. Unknown higher ancestors are never looked up, so a visible link can still 403; the destination
-  request is authoritative.
+- Direct `cv_has_access(user, child)` calls, site menus, DataPanel/DataView and other off-page callers do not
+  automatically run these checks. Unknown higher ancestors are never looked up, so a visible link can still
+  return 403. The destination authorizes the request.
 
 ## Custom child-view compositions (`crud_views_guardian.E001`)
 

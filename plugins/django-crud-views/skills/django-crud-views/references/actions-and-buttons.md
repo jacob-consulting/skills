@@ -248,14 +248,21 @@ to a `context_buttons_default()` entry, and subclasses overriding `get_context()
 
 | Tag / filter | Returns |
 |---|---|
-| `{% cv_context_button "key" [obj] %}` | button markup, nothing when inaccessible (disabled button in disable mode); follows the label mode |
-| `{% cv_context_url "key" [obj] as url %}` | URL or `None` when inaccessible in **both** modes |
-| `view\|cv_context_has_permission:"key"` | **permission only** (ancestors + own `cv_has_access`); never evaluates state |
-| `{% cv_context_action_form "key" %}` | hidden POST form for a POST-only key |
+| `{% cv_context_button "key" [obj] %}` | Button in the toolbar's label mode, disabled or omitted on refusal |
+| `{% cv_context_url "key" [obj] as url %}` | URL for a usable action, otherwise `None` |
+| `cv_context_has_permission` filter | Permission only for a view key, including known ancestors |
+| `{% cv_context_action_form "key" [obj] %}` | Hidden form only for a usable POST-only action |
 
-The object defaults to the view's object; unknown keys resolve to nothing. The filter can be `True` while state
-disables the button — wrap markup with it only if an empty wrapper is acceptable. `view.cv_get_context_buttons(keys=None,
-obj=None)` returns resolved dicts (hidden excluded, disabled included with `cv_disabled=True`, `cv_url=None`).
+The tags default to the view's object. For unknown keys the URL tag returns `None`, the other tags render
+nothing and the filter returns `False`.
+
+On refusal, the target's [mode for that reason](#hide-or-disable-inaccessible-actions-since-0280) decides
+what `cv_context_button` renders. With `"hide"` it renders nothing. With `"disable"` it shows a disabled button
+without a URL. `cv_context_url` returns `None` in both cases.
+
+`view|cv_context_has_permission:"key"` skips state, so it can return `True` while state hides or disables a
+button. To avoid empty wrappers, use `view.cv_get_context_buttons(keys=None, obj=None)`. It omits hidden
+buttons and includes disabled ones with `cv_disabled=True` and `cv_url=None`.
 
 ### `cv_get_context()` signature (breaking, since 1.0.0rc1)
 
