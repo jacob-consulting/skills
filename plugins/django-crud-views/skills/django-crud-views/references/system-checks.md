@@ -65,7 +65,7 @@ Enforce access on each request in the mixin, for example through `cv_check_reque
 | `viewset.E204` | `cv_formsets` missing or not a `FormSets` instance | [forms-and-formsets.md](forms-and-formsets.md) |
 | `viewset.E205` | a typed mapping has invalid keys/values, e.g. `cv_polymorphic_formsets` not `{Model: FormSets}` | [polymorphic.md](polymorphic.md) |
 | `viewset.E206` | `cv_formsets_required` unset | [forms-and-formsets.md](forms-and-formsets.md) |
-| `viewset.E207` | `cv_inaccessible_actions` / ViewSet `inaccessible_actions` not `None`/`"hide"`/`"disable"` | [actions-and-buttons.md](actions-and-buttons.md) |
+| `viewset.E207` | `cv_inaccessible_actions` not `None`/`"hide"`/`"disable"` or (since 1.0.0rc2) a complete mapping with the keys `"permission"` and `"state"`; a mapping with a missing key, an unexpected key or a wrong value is reported and named in the message. The ViewSet argument `inaccessible_actions` raises a pydantic `ValidationError` at construction instead | [actions-and-buttons.md](actions-and-buttons.md) |
 | `viewset.E208` | `cv_*_actions_inline` not `None` or a list of strings | [actions-and-buttons.md](actions-and-buttons.md) |
 | `viewset.E209` | a variant (`cv_action_variant`, `CardAction.variant`, …) is not a known semantic variant (since 1.0.0rc1) | [buttons.md](buttons.md) |
 | `viewset.E210` | a scalar label mode is invalid: `CardAction.label_mode`, `cv_card_actions_label_mode`, `cv_context_action_label_mode`, one value of a form map (since 1.0.0rc1) | [actions-and-buttons.md](actions-and-buttons.md) |
@@ -132,7 +132,7 @@ Enforce access on each request in the mixin, for example through `cv_check_reque
 | `crud_views.E101` | `CRUD_VIEWS_MANAGE_VIEWS_ENABLED` not `"yes"`/`"no"`/`"debug_only"` | [settings.md](settings.md), [manage.md](manage.md) |
 | `crud_views.E102` | malformed `CRUD_VIEWS_BREADCRUMB_PREFIX` entry | [templates-and-navigation.md](templates-and-navigation.md) |
 | `crud_views.E103` | `CRUD_VIEWS_ORIGIN_PARAM` not matching `^[a-z][a-z0-9_]*$` | [form-views.md](form-views.md) |
-| `crud_views.E104` | `CRUD_VIEWS_INACCESSIBLE_ACTIONS` not `"hide"`/`"disable"` | [actions-and-buttons.md](actions-and-buttons.md) |
+| `crud_views.E104` | `CRUD_VIEWS_INACCESSIBLE_ACTIONS` not `"hide"`/`"disable"` or (since 1.0.0rc2) a complete mapping with the keys `"permission"` and `"state"`; a mapping with a missing key, an unexpected key or a wrong value is reported and named in the message | [actions-and-buttons.md](actions-and-buttons.md) |
 | `crud_views.E105` | a `CRUD_VIEWS_*_ACTIONS_INLINE` setting not `None` or a list of strings | [actions-and-buttons.md](actions-and-buttons.md) |
 | `crud_views.E106` | a `CRUD_VIEWS_{CONTEXT,LIST,FORM}_ACTIONS_LABEL_MODE` map is invalid (since 1.0.0rc1) | [settings.md](settings.md) |
 | `crud_views.E107` | `CRUD_VIEWS_HEADER_LEVEL` not `None` or int 1–5 (since 1.0.0rc1) | [settings.md](settings.md) |

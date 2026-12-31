@@ -360,13 +360,14 @@ and `GuardianParentPermissionMixin.dispatch()`. Full API: [api-reference.md](api
 ## Hide or disable inaccessible actions (since 0.28.0)
 
 An action is **inaccessible** when a permission gate (ancestors or `cv_has_access`) denies or `cv_action_enabled`
-returns `False`. Default **hidden**; `"disable"` renders it greyed out.
+returns `False`. Default **hidden**; `"disable"` renders it greyed out. A mapping gives one of the two for each
+refusal reason (since 1.0.0rc2).
 
 | Where | Attribute | Values |
 |---|---|---|
-| Django settings | `CRUD_VIEWS_INACCESSIBLE_ACTIONS` | `"hide"` (default), `"disable"` |
-| `ViewSet` | `inaccessible_actions` | `None` (use the setting), `"hide"`, `"disable"` |
-| `CrudView` | `cv_inaccessible_actions` | `None` (use the ViewSet), `"hide"`, `"disable"` |
+| Django settings | `CRUD_VIEWS_INACCESSIBLE_ACTIONS` | `"hide"` (default), `"disable"`, or a mapping with the keys `"permission"` and `"state"` |
+| `ViewSet` | `inaccessible_actions` | `None` (use the setting), `"hide"`, `"disable"`, or a mapping with the keys `"permission"` and `"state"` |
+| `CrudView` | `cv_inaccessible_actions` | `None` (use the ViewSet), `"hide"`, `"disable"`, or a mapping with the keys `"permission"` and `"state"` |
 
 Resolved on the action's **target** view (`cv_get_inaccessible_actions()`), not the page showing it:
 
@@ -376,17 +377,53 @@ class PublisherDeleteView(DeleteViewPermissionRequired):
     cv_inaccessible_actions = "disable"  # greyed out on list rows, cards and the detail toolbar
 ```
 
-- Applies to the toolbar, list rows, cards (child card actions too), menus and the manual tags.
-- Disabled = `<button type="button" disabled data-cv-disabled="permission|state">`: no URL, no `data-cv-action` /
-  `data-cv-modal`, no hidden POST form. Templates get `cv_disabled`, `cv_disabled_reason`, `cv_url=None`. Bootstrap's
-  `pointer-events: none` suppresses the tooltip on disabled buttons.
-- A custom `ContextButton(template=...)` receives disabled data in disable mode and must branch on `cv_disabled`.
-  Tag templates copied before 0.28.0 check `cv_access is True` and keep hiding; override the leaf
+**A mode for each reason (since 1.0.0rc2).** An action is refused for one of two reasons: `"permission"` when the
+user lacks the permission, `"state"` when `cv_action_enabled` returned `False`. A mapping names the mode for each:
+
+```python
+class PublisherDeleteView(DeleteViewPermissionRequired):
+    cv_viewset = cv_publisher
+    # no delete button without the permission, a greyed-out one while the state refuses
+    cv_inaccessible_actions = {"permission": "hide", "state": "disable"}
+```
+
+- Both keys are required, and each value is `"hide"` or `"disable"`. All four combinations are valid.
+- Permission is decided first. An action that is refused for both reasons follows the `"permission"` entry.
+- The first layer that declares a value supplies the whole value: the view, then the ViewSet, then the setting.
+  A mapping is never completed from another layer.
+- The mapping is a `dict`; a subclass of `dict` is accepted. Another mapping type, for example
+  `types.MappingProxyType`, is rejected by the checks and by the ViewSet. The manage export carries the mapping as a
+  value only when it is a plain dict with plain string keys and values.
+- The classmethod `cv_get_inaccessible_action_mode(reason)` returns the mode for a reason:
+  `PublisherDeleteView.cv_get_inaccessible_action_mode("state")` is `"disable"`. Another reason raises `ValueError`.
+- In strict mode (`CRUD_VIEWS_STRICT`, default `DEBUG`), a value that is neither a mode nor a complete mapping, also
+  one that an override of `cv_get_inaccessible_actions()` returns, raises `ImproperlyConfigured` when a refused
+  control is resolved and by a call of `cv_get_inaccessible_action_mode()`, never for a usable action.
+- With strict mode off, such a value hides the refused control and logs a warning each time the control is resolved;
+  `cv_get_inaccessible_action_mode()` logs the warning and returns `"hide"`.
+- The declared value is read-only: `cv_get_inaccessible_actions()` returns the string, or the mapping itself and not
+  a copy.
+- The mode decides only what is rendered. It is not access control: the target view checks each request as before.
+
+Rendering, checks and limits, for a string and for a mapping:
+
+- Applies to the toolbar, list rows, cards (child card actions too), menus, the manual tags and (since 1.0.0rc2)
+  child table links (`LinkChildColumn`). For a child table link the target of the link decides, and its disabled
+  cell is a `<span data-cv-disabled="…">` with the label and no link, not a button.
+- Disabled action button = `<button type="button" disabled data-cv-disabled="permission|state">`: no URL, no
+  `data-cv-action` / `data-cv-modal`, no hidden POST form. Resolved action data has `cv_disabled`,
+  `cv_disabled_reason`, `cv_url=None`. Bootstrap's `pointer-events: none` suppresses the tooltip on disabled buttons.
+- A custom `ContextButton(template=...)` receives the disabled data when the mode for the refusal reason is
+  `"disable"`, from the string or from an entry of a mapping, and must branch on `cv_disabled`.
+  Tag templates copied before 0.28.0 test both `cv_access` and `cv_action_enabled`: for a permission refusal
+  `cv_access` is not `True`, for a state refusal `cv_access` is `True` and `cv_action_enabled` is `False`. An
+  unchanged copy therefore keeps hiding the action for either reason; override the leaf
   `crud_views/tags/button/action.html` instead ([buttons.md](buttons.md)).
 - **Missing core permission declaration (since 1.0.0rc1):** a missing/falsy `cv_permission` entry in the ViewSet's
   permission map denies everyone, **superusers included** (reason `"permission"`); opening the URL still raises the
   missing-permission assertion. Fix the declaration / run migrations.
 - Checks: `crud_views.E104` (setting), `viewset.E207` (`cv_inaccessible_actions`); the ViewSet field via pydantic.
+  All three name a missing key, an unexpected key or a wrong value of a mapping (since 1.0.0rc2).
 
 ---
 
@@ -538,7 +575,10 @@ if result:            # ALLOWED is truthy; DENIED_PERMISSION / DENIED_STATE are 
   configuration errors propagate.
 - Loads nothing, checks no membership or queryset; an allowed link may still 404/403. Takes no request or rendering
   view (a nested Guardian create hook gets `rendering_view=None`).
-- Not adopted automatically by `LinkChildColumn`, DataPanel/DataView, site menus or direct `cv_has_access` callers.
+- The built-in table link columns `LinkChildColumn`, `LinkDetailColumn` and `UUIDLinkDetailColumn` make the same
+  full decision, permission and then state, by default (keyword-only `check_access=True`, since 1.0.0rc2);
+  `check_access=False` on one column skips the check for that column. Not adopted automatically by
+  DataPanel/DataView, site menus or direct `cv_has_access` callers.
   The template filter `cv_context_has_permission` stays permission-only.
 
 ---
