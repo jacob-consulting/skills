@@ -16,7 +16,8 @@ package's release history.
 - A mode for each refusal reason of an inaccessible action (django-crud-views #494, package 1.0.0rc2):
   `actions-and-buttons.md`, `api-reference.md`, `system-checks.md` and `settings.md` describe the mapping
   `{"permission": mode, "state": mode}` on the setting, the ViewSet argument and the view attribute, the classmethod
-  `cv_get_inaccessible_action_mode(reason)`, when `ValueError` and `ImproperlyConfigured` are raised, and what
+  `cv_get_inaccessible_action_mode(reason)`, when `ValueError` and, in strict mode, `ImproperlyConfigured` are
+  raised, that with strict mode off an unreadable value hides the control and logs a warning, and what
   `crud_views.E104` and `viewset.E207` report. The `viewset.E207` row names the view attribute only, and the
   `check_link_access` section says that the built-in table link columns run the full check by default.
 

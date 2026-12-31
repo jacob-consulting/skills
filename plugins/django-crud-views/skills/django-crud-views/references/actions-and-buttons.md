@@ -396,9 +396,11 @@ class PublisherDeleteView(DeleteViewPermissionRequired):
   value only when it is a plain dict with plain string keys and values.
 - The classmethod `cv_get_inaccessible_action_mode(reason)` returns the mode for a reason:
   `PublisherDeleteView.cv_get_inaccessible_action_mode("state")` is `"disable"`. Another reason raises `ValueError`.
-- A value that is neither a mode nor a complete mapping, also one that an override of `cv_get_inaccessible_actions()`
-  returns, raises `ImproperlyConfigured` when a refused control is resolved and by a call of
-  `cv_get_inaccessible_action_mode()`, never for a usable action.
+- In strict mode (`CRUD_VIEWS_STRICT`, default `DEBUG`), a value that is neither a mode nor a complete mapping, also
+  one that an override of `cv_get_inaccessible_actions()` returns, raises `ImproperlyConfigured` when a refused
+  control is resolved and by a call of `cv_get_inaccessible_action_mode()`, never for a usable action.
+- With strict mode off, such a value hides the refused control and logs a warning each time the control is resolved;
+  `cv_get_inaccessible_action_mode()` logs the warning and returns `"hide"`.
 - The declared value is read-only: `cv_get_inaccessible_actions()` returns the string, or the mapping itself and not
   a copy.
 - The mode decides only what is rendered. It is not access control: the target view checks each request as before.
