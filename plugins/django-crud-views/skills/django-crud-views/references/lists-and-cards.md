@@ -49,10 +49,15 @@ from `crud_views.lib.table`:
 |---|---|
 | `UUIDLinkDetailColumn` | UUID pk as a link to the detail view |
 | `LinkDetailColumn` | integer pk as a link to the detail view |
-| `LinkChildColumn(name="book", verbose_name="Books")` | link to a child ViewSet's list (no permission check, unlike child `CardAction`) |
+| `LinkChildColumn(name="book", verbose_name="Books")` | Link to the Books list with the row as parent. Checks access by default since 1.0.0rc2. |
 | `NaturalDayColumn` | date as natural day ("today", "yesterday") |
 | `NaturalTimeColumn` | datetime as natural time ("2 hours ago") |
 | `UUIDColumn`, `ActionColumn`, `LinkDetailColumnMixin`, `TableWithViewContext` | building blocks |
+
+With `check_access=True` (the default), a refused child link leaves an empty cell for `"hide"` or shows the label
+in a `<span>` without a link for `"disable"`. The child target chooses the
+[mode for each refusal reason](actions-and-buttons.md#hide-or-disable-inaccessible-actions-since-0280).
+Set `check_access=False` to skip this check on one column. The destination still authorizes each request.
 
 `NaturalDayColumn` / `NaturalTimeColumn` are re-exported from `crud_views.lib.table` (since 1.0.0rc1; previously only
 from `crud_views.lib.table.columns`). Likewise `ListViewFilterFormHelper` is now importable from
@@ -240,11 +245,11 @@ A card whose actions are all hidden renders no action container. The empty state
   up/down, any `ActionView`) a hidden POST form plus trigger button, a `cv_modal = True` view a modal trigger. Nothing to
   configure on `CardAction` (since 0.15.0).
 - Child actions: `CardAction(child_name="book", child_key="card", label="Books")`; `label` is required (no auto label).
-  Unlike `LinkChildColumn`, child card actions are permission-checked: the card object is the URL parent, ancestor gates
-  use the destination's requirements (a nested write/Read key may need `change` on the parent), then
-  `cv_has_access(user, None)`, then `cv_action_enabled(user, card_object)`. Denied actions are hidden or disabled per
-  the inaccessible-actions settings. Details and Guardian rules: [guardian.md](guardian.md),
-  [actions-and-buttons.md](actions-and-buttons.md).
+  A child card action and a checked `LinkChildColumn` use the same access check for a child collection.
+  The card object or table row supplies the URL parent. The target checks ancestors and its own permission
+  (by default, `cv_has_access(user, None)`). It calls `cv_action_enabled(user, parent)` only if permission passes.
+  On refusal, the target's mode for `"permission"` or `"state"` determines whether to hide or disable the control.
+  See [Guardian](guardian.md#parent-to-child-links-and-link-limits) and [actions and buttons](actions-and-buttons.md).
 - Stock card buttons are outline buttons since 1.0.0rc1 (classes owned by [buttons.md](buttons.md)).
 
 ### Card label mode
